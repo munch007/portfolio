@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T17:54:48.575Z",
+  "generated_at": "2026-12-23T17:55:23.204Z",
   "source": "github api",
   "user": {
     "login": "munch007",
@@ -9,10 +9,10 @@
     {
       "name": "portfolio",
       "description": "a personal portfolio website",
-      "language": "JavaScript",
+      "language": "CSS",
       "stars": 1,
       "forks": 0,
-      "pushed_at": "2026-12-23T17:54:29Z",
+      "pushed_at": "2026-12-23T17:55:06Z",
       "html_url": "https://github.com/munch007/portfolio",
       "homepage": "https://portfolio-parzival10.vercel.app",
       "topics": [],
