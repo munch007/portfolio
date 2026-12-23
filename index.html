@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050408">
+  <title>Sanchit Rauniyar — Builder &amp; CS Student</title>
+  <meta name="description" content="Sanchit Rauniyar — first-year B.Tech CSE student at MIT-WPU Pune. Building Python apps, NASA Space Apps 2026 fire-data tools, and scaling organic growth for SaaS & AI.">
+  <meta property="og:title" content="Sanchit Rauniyar — Portfolio">
+  <meta property="og:description" content="Python apps, NASA Space Apps 2026, live Streamlit demos, and 1M+ organic reach case studies.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="media/profile.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="prog" aria-hidden="true"></div>
+
+  <!-- Cinematic Dual-Video Mars Hero -->
+  <header class="hero" id="home">
+    <!-- Procedural fallback: crimson Mars horizon + counter-rotating stars -->
+    <canvas id="marsCanvas" aria-hidden="true"></canvas>
+
+    <!-- 1. Looping Orbit Video (stays looping indefinitely on front page) -->
+    <video
+      id="orbitVideo"
+      class="hv"
+      muted
+      loop
+      playsinline
+      webkit-playsinline
+      disableRemotePlayback
+      preload="auto"
+      aria-hidden="true">
+    </video>
+
+    <!-- 2. One-Shot Zoom Transition Video (triggered ONLY on button click) -->
+    <video
+      id="zoomVideo"
+      class="hv hv-zoom"
+      muted
+      playsinline
+      webkit-playsinline
+      disableRemotePlayback
+      preload="auto"
+      aria-hidden="true">
+    </video>
+
+    <div class="veil" aria-hidden="true"></div>
+    <div class="dive-flash" id="diveFlash" aria-hidden="true"></div>
+
+    <!-- Minimal top bar controls -->
+    <div class="hero-top">
+      <div class="mode-pill" id="modePill"><span class="dot"></span><span id="modeTxt">Mars Orbit</span></div>
+      <div class="hero-ctrls">
+        <button class="ctrl" id="muteBtn" hidden aria-label="Pause or play background video">⏸ Pause</button>
+        <button class="ctrl" id="replayBtn" hidden aria-label="Replay Mars orbit">↺ Orbit</button>
+      </div>
+    </div>
+
+    <!-- Hero Overlay -->
+    <div class="hero-in" id="heroContent">
+      <div class="eyebrow a1"><span class="live"></span><span id="status"></span></div>
+      <h1 class="a2"><span id="nm1"></span><br><span id="nm2" class="accent-grad"></span></h1>
+      <p class="sub a3" id="intro"></p>
+      <div class="btns a4">
+        <button class="btn w enter-btn" id="enterBtn" type="button">
+          <span>Enter Surface</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </button>
+        <a class="btn" href="#projects">Projects</a>
+        <a class="btn" id="resumeBtn" hidden target="_blank" rel="noopener">Resume ↗</a>
+        <a class="btn" href="#contact">Contact</a>
+      </div>
+      <div class="chips a4">
+        <span>📍 <b id="loc"></b></span>
+        <span>🕒 <b id="clock">--:--:--</b> IST</span>
+        <span id="phase"></span>
+      </div>
+    </div>
+
+    <!-- Appears during zoom-in transition so users can skip instantly -->
+    <button class="skip-dive" id="skipDive" hidden type="button">Skip descent ↘</button>
+  </header>
+
+  <main id="main">
+    <!-- 00 About & Stats -->
+    <section class="sec" id="about">
+      <div class="stats" id="stats"></div>
+
+      <div class="card about-card rv">
+        <div class="avatar-wrap">
+          <img id="avatar" src="media/profile.png" alt="Portrait of Sanchit Rauniyar" loading="lazy" decoding="async">
+        </div>
+        <div class="about-body">
+          <div class="lab compact"><span>00</span> About</div>
+          <h2 id="headline"></h2>
+          <p id="aboutBio"></p>
+          <div class="about-meta">
+            <span id="liFol"></span>
+            <a id="aboutGh" target="_blank" rel="noopener">GitHub ↗</a>
+            <a id="aboutLi" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a id="aboutLc" target="_blank" rel="noopener">LeetCode ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Featured Projects -->
+    <section class="sec" id="projects">
+      <div class="lab"><span>01</span> Featured projects</div>
+      <div class="plist" id="plist"></div>
+    </section>
+
+    <!-- 02 Organic Growth & Marketing Impact -->
+    <section class="sec" id="growth">
+      <div class="lab"><span>02</span> Organic growth &amp; impact</div>
+      <div class="card growth-hero rv">
+        <div class="gh-left">
+          <small id="gMeta"></small>
+          <h3 id="gHeadline"></h3>
+          <p id="gSummary"></p>
+        </div>
+        <div class="gh-badge">
+          <b>1M+</b>
+          <span>Weekly Exposure</span>
+        </div>
+      </div>
+      <div class="cols g-cases" id="gCases"></div>
+    </section>
+
+    <!-- 03 Hackathons & Clubs -->
+    <section class="sec" id="hackathons">
+      <div class="lab"><span>03</span> Hackathons &amp; clubs</div>
+      <div class="cols" id="hk"></div>
+    </section>
+
+    <!-- 04 Coding Profiles -->
+    <section class="sec" id="coding">
+      <div class="lab"><span>04</span> Coding profiles</div>
+      <div class="cols" id="cp"></div>
+      <div class="langs" id="langs" aria-label="Language distribution"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <!-- 05 More on GitHub -->
+    <section class="sec" id="repos">
+      <div class="lab"><span>05</span> More on GitHub <em id="sync"></em></div>
+      <div class="filters" id="rfilters" role="tablist" aria-label="Filter repositories by language"></div>
+      <div class="cols" id="rl"></div>
+    </section>
+
+    <!-- 06 Experience & Education -->
+    <section class="sec" id="journey">
+      <div class="lab"><span>06</span> Experience &amp; education</div>
+      <div class="two">
+        <div>
+          <h3 class="sh">Experience</h3>
+          <div class="tl" id="exp"></div>
+        </div>
+        <div>
+          <h3 class="sh">Education</h3>
+          <div class="tl" id="edu"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Certificates -->
+    <section class="sec" id="certs">
+      <div class="lab"><span>07</span> Certificates &amp; awards</div>
+      <div class="cols cert-grid" id="cert"></div>
+    </section>
+
+    <!-- 08 Skills -->
+    <section class="sec" id="skills">
+      <div class="lab"><span>08</span> Skills</div>
+      <div class="sk" id="sk"></div>
+    </section>
+
+    <!-- 09 Contact -->
+    <section class="sec contact" id="contact">
+      <div class="lab"><span>09</span> Contact</div>
+      <h2>Let's build something<span class="accent-grad">.</span></h2>
+      <p class="muted">Internships, collaborations, or a product/growth idea. Start a quick note or reach me directly.</p>
+      <div class="btns left">
+        <button class="btn w" id="startc" type="button">Start a conversation</button>
+        <a class="btn" id="mail" href="#">Email</a>
+        <a class="btn" id="ghl" target="_blank" rel="noopener" href="#">GitHub ↗</a>
+        <a class="btn" id="lil" target="_blank" rel="noopener" href="#">LinkedIn ↗</a>
+      </div>
+      <p class="fine">Based in Pune, India · <span id="mailtxt"></span> · Press <kbd>Ctrl K</kbd> anytime</p>
+    </section>
+  </main>
+
+  <nav id="dock" aria-label="Primary navigation"></nav>
+
+  <!-- Unified Modal / Image Lightbox -->
+  <div id="md" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <!-- Command Palette -->
+  <div id="pal" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">
+    <div class="pb">
+      <input id="pi" placeholder="Search sections, projects, Mars orbit, themes…" autocomplete="off">
+      <div id="pl"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
