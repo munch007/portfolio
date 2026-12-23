@@ -1,11 +1,23 @@
 {
-  "generated_at": "2026-12-23T04:28:28.124Z",
+  "generated_at": "2026-12-23T13:56:10.560Z",
   "source": "github api",
   "user": {
     "login": "munch007",
-    "public_repos": 9
+    "public_repos": 10
   },
   "repos": [
+    {
+      "name": "portfolio",
+      "description": "a personal portfolio website",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-23T04:39:27Z",
+      "html_url": "https://github.com/munch007/portfolio",
+      "homepage": "https://portfolio-parzival10.vercel.app",
+      "topics": [],
+      "fork": false
+    },
     {
       "name": "Mini-Project",
       "description": "PMPML bus route comparison dashboard ",
