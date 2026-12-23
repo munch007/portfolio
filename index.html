@@ -1,223 +1,537 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="theme-color" content="#050408">
-  <title>Sanchit Rauniyar — Portfolio</title>
-  <meta name="description" content="CS undergrad in Pune. Python tools around transit data, molecular screening, and satellite feeds — plus organic growth for SaaS.">
-  <meta property="og:title" content="Sanchit Rauniyar — Portfolio">
-  <meta property="og:description" content="Python tools, NASA Space Apps 2026, live demos, and organic growth work.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="media/profile.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <style>html,body{background:#050408;color:#f7f2ef;margin:0}</style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Sanchit Rauniyar — Portfolio // munch007</title>
+  <meta name="description" content="Sanchit Rauniyar — B.Tech CS at MIT-WPU, Pune. Python data systems, transit tooling, hackathon builds, and organic growth." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <div id="prog" aria-hidden="true"></div>
+  <!-- Subtle editorial grain & blueprint grid overlay -->
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <!-- Dual-Video Mars Hero -->
-  <header class="hero" id="home">
-    <canvas id="marsCanvas" aria-hidden="true"></canvas>
+  <!-- Floating Pro Liquid Glass Nav Pill -->
+  <header class="glass-nav liquid-glass" id="site-nav">
+    <a href="#hero" class="nav-brand" id="nav-home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>MUNCH007</span>
+    </a>
 
-    <!-- 1. Looping Orbit Video -->
-    <video
-      id="orbitVideo"
-      class="hv"
-      muted
-      loop
-      playsinline
-      webkit-playsinline
-      disableRemotePlayback
-      preload="auto"
-      aria-hidden="true">
-    </video>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#about" data-nav="about">ABOUT</a>
+      <a href="#work" data-nav="work">WORK</a>
+      <a href="#vault" data-nav="vault">VAULT</a>
+      <a href="#repos" data-nav="repos">REPOS</a>
+    </nav>
 
-    <!-- 2. One-Shot Descent Video (deferred load; plays only on button click) -->
-    <video
-      id="zoomVideo"
-      class="hv hv-zoom"
-      muted
-      playsinline
-      webkit-playsinline
-      disableRemotePlayback
-      preload="none"
-      aria-hidden="true">
-    </video>
-
-    <div class="veil" aria-hidden="true"></div>
-    <div class="dive-flash" id="diveFlash" aria-hidden="true"></div>
-
-    <div class="hero-top">
-      <div class="mode-pill"><span class="dot"></span><span id="modeTxt">orbit</span></div>
-      <div class="hero-ctrls">
-        <button class="ctrl" id="muteBtn" type="button" hidden aria-label="Pause or play background video">Pause</button>
-        <button class="ctrl" id="replayBtn" type="button" hidden aria-label="Return to Mars orbit">↺ Orbit</button>
-      </div>
-    </div>
-
-    <div class="hero-in" id="heroContent">
-      <div class="eyebrow"><span class="live"></span><span id="status">MIT-WPU '30 · Open to internships</span></div>
-      <h1><span id="nm1">Sanchit</span><br><span id="nm2" class="accent-grad">Rauniyar.</span></h1>
-      <p class="sub" id="intro">CS undergrad in Pune. Mostly Python tools around transit data, molecular screening, and satellite feeds — plus organic growth for SaaS on the side.</p>
-      <div class="btns">
-        <button class="btn w enter-btn" id="enterBtn" type="button">
-          <span>Enter surface</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-        </button>
-        <a class="btn" href="#projects">Projects</a>
-        <a class="btn" id="resumeBtn" hidden target="_blank" rel="noopener">Resume ↗</a>
-        <a class="btn" href="#contact">Contact</a>
-      </div>
-      <div class="chips">
-        <span id="loc">Pune, India</span>
-        <span class="sep">·</span>
-        <span><b id="clock">--:--</b> IST</span>
-      </div>
-    </div>
-
-    <button class="skip-dive" id="skipDive" type="button" hidden>Skip ↘</button>
+    <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
   </header>
 
-  <main id="main">
-    <!-- 00 About & Stats -->
-    <section class="sec about-sec" id="about">
-      <div class="stats" id="stats"></div>
+  <!-- Quick return to Mars orbit button -->
+  <button class="orbit-fab liquid-glass" id="replay-orbit-btn" type="button" aria-label="Replay Mars orbit intro">
+    <span>↺</span>
+    <span>ORBIT</span>
+  </button>
 
-      <div class="card about-card rv">
-        <div class="avatar-wrap">
-          <img id="avatar" src="media/profile.png" alt="Sanchit Rauniyar" loading="lazy" decoding="async" width="144" height="144">
+  <main>
+    <!-- =========================================================
+         HERO: Dual-Video Mars Sequence + Editorial Poster Type
+         ========================================================= -->
+    <section class="hero" id="hero">
+      <div class="hero-media" id="hero-media">
+        <div class="mars-fallback" aria-hidden="true"></div>
+        <video
+          id="vid-orbit"
+          class="hero-video is-active"
+          src="./mars-orbit-loop.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+        <video
+          id="vid-zoom"
+          class="hero-video hero-video-zoom"
+          src="./mars-zoom-in.mp4"
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-flash" id="hero-flash" aria-hidden="true"></div>
+      </div>
+
+      <!-- Subtle hairline crosshair corners -->
+      <div class="reticle reticle-tl" aria-hidden="true"></div>
+      <div class="reticle reticle-tr" aria-hidden="true"></div>
+      <div class="reticle reticle-bl" aria-hidden="true"></div>
+      <div class="reticle reticle-br" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-meta-row">
+          <span class="mono-tag">18.52°N · 73.85°E · PUNE, IN</span>
+          <span class="mono-tag" id="ist-clock">IST // --:--:--</span>
         </div>
-        <div class="about-body">
-          <div class="lab compact"><span>00</span> About</div>
-          <h2 id="headline"></h2>
-          <p id="aboutBio"></p>
-          <div class="about-meta">
-            <span id="liFol"></span>
-            <a id="aboutGh" target="_blank" rel="noopener">GitHub ↗</a>
-            <a id="aboutLi" target="_blank" rel="noopener">LinkedIn ↗</a>
-            <a id="aboutLc" target="_blank" rel="noopener">LeetCode ↗</a>
+
+        <div class="hero-center">
+          <p class="hero-eyebrow mono-tag">VOL. 2026 // CS UNDERGRAD · MIT-WPU</p>
+          <h1 class="hero-title">
+            <span class="line">SANCHIT</span>
+            <span class="line line-accent">RAUNIYAR</span>
+          </h1>
+          <p class="hero-sub">
+            Python data pipelines, transit tooling, hackathon prototypes, and organic growth — engineered from a phone.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="cta-btn liquid-glass-red" id="enter-orbit-btn">
+            <span>ENTER ORBIT</span>
+            <span class="cta-arrow" aria-hidden="true">↗</span>
+          </button>
+          <a href="#about" class="skip-link mono-tag" id="skip-intro-btn">SKIP TO INDEX ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TILTED INDUSTRIAL TECH MARQUEE
+         ========================================================= -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-band">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>PYTHON</span><span class="sep">✦</span>
+            <span>SQL</span><span class="sep">✦</span>
+            <span>STREAMLIT</span><span class="sep">✦</span>
+            <span>GTFS DATA</span><span class="sep">✦</span>
+            <span>MACHINE LEARNING</span><span class="sep">✦</span>
+            <span>NODE.JS</span><span class="sep">✦</span>
+            <span>C</span><span class="sep">✦</span>
+            <span>GIT &amp; CODES</span><span class="sep">✦</span>
+            <span>IOT CIRCUITS</span><span class="sep">✦</span>
+            <span>ORGANIC GROWTH</span><span class="sep">✦</span>
+          </div>
+          <div class="marquee-group">
+            <span>PYTHON</span><span class="sep">✦</span>
+            <span>SQL</span><span class="sep">✦</span>
+            <span>STREAMLIT</span><span class="sep">✦</span>
+            <span>GTFS DATA</span><span class="sep">✦</span>
+            <span>MACHINE LEARNING</span><span class="sep">✦</span>
+            <span>NODE.JS</span><span class="sep">✦</span>
+            <span>C</span><span class="sep">✦</span>
+            <span>GIT &amp; CODES</span><span class="sep">✦</span>
+            <span>IOT CIRCUITS</span><span class="sep">✦</span>
+            <span>ORGANIC GROWTH</span><span class="sep">✦</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         01 // SIGNAL (Editorial Statement + Bento Grid)
+         ========================================================= -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-tag accent-text">01 // SIGNAL</span>
+          <span class="mono-tag muted">BIO &amp; OPERATING SYSTEM</span>
+        </div>
+
+        <p class="statement reveal">
+          First-year B.Tech CS at <span class="hl">MIT-WPU Pune</span>. Built on a
+          <span class="hl">phone</span>, tested on <span class="hl">sketchy 4G</span>, and
+          checked against <span class="hl">edge cases</span> before anything hits deploy.
+        </p>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-span-2 reveal">
+            <div class="card-top">
+              <span class="mono-tag muted">A // BUILD ETHOS</span>
+              <span class="status-pill"><span class="live-dot"></span> ACTIVE</span>
+            </div>
+            <h2 class="bento-title">Less pitch deck. More working code.</h2>
+            <p class="bento-copy">
+              I focus on practical Python &amp; data builds—public transit routing on real GTFS feeds,
+              satellite hotspot harmonization for NASA Space Apps, and ML gas-detection tooling—while
+              double-checking the math instead of rushing past broken edge cases.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Python</span>
+              <span class="chip">Streamlit</span>
+              <span class="chip">GTFS</span>
+              <span class="chip">SQL</span>
+              <span class="chip">CS50</span>
+              <span class="chip">Prototyping</span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-stats reveal">
+            <div class="card-top">
+              <span class="mono-tag muted">B // TELEMETRY</span>
+              <span class="mono-tag accent-text">LIVE</span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="stat-num">04</span>
+                <span class="stat-label mono-tag">FLAGSHIP BUILDS</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num accent-text">08</span>
+                <span class="stat-label mono-tag">CERTIFICATES</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">’30</span>
+                <span class="stat-label mono-tag">MIT-WPU B.TECH</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">19</span>
+                <span class="stat-label mono-tag">YRS · PUNE</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-top">
+              <span class="mono-tag muted">C // CAMPUS &amp; FIELD</span>
+            </div>
+            <h3 class="bento-sub">Beyond the terminal.</h3>
+            <ul class="clean-list">
+              <li>CSI Student Chapter &amp; BizTech Club contributor</li>
+              <li>Sarvam Campus ’26 buildathon @ MIT-WPU</li>
+              <li>NASA Space Apps Challenge 2026 participant</li>
+              <li>Led a winter blanket drive in Nepal (high school)</li>
+            </ul>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-top">
+              <span class="mono-tag muted">D // DISTRIBUTION</span>
+            </div>
+            <h3 class="bento-sub">Organic growth &amp; narrative.</h3>
+            <p class="bento-copy">
+              Freelance community strategy and promotional posting across social platforms—pairing
+              engineering fundamentals with how people actually discover and share products.
+            </p>
+          </article>
+
+          <article class="bento-card bento-terminal reveal">
+            <div class="card-top">
+              <span class="mono-tag muted">E // NODE.STATUS</span>
+              <span class="mono-tag accent-text">200 OK</span>
+            </div>
+            <pre class="term-lines" aria-label="Status summary"><code><span class="t-key">user</span>   : sanchit_rauniyar
+<span class="t-key">github</span> : github.com/munch007
+<span class="t-key">campus</span> : mit-wpu // pune_in
+<span class="t-key">mode</span>   : mobile-first deploy
+<span class="t-key">next</span>   : ship, verify, repeat</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         02 // SELECTED BUILDS (Editorial Typographic Accordion Rows)
+         ========================================================= -->
+    <section class="section section-ruled" id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-tag accent-text">02 // SELECTED BUILDS</span>
+          <span class="mono-tag muted">TAP ANY ROW TO EXPAND</span>
+        </div>
+
+        <div class="project-list" id="project-list">
+          <!-- 01 -->
+          <article class="project-row reveal is-open">
+            <button class="project-trigger" type="button" aria-expanded="true">
+              <span class="proj-idx mono-tag">01</span>
+              <div class="proj-heading">
+                <h2 class="proj-name">TOXISCOPE</h2>
+                <span class="proj-kicker mono-tag">ML · TOXIC GAS DETECTION</span>
+              </div>
+              <span class="proj-year mono-tag">2026</span>
+              <span class="proj-toggle" aria-hidden="true">+</span>
+            </button>
+            <div class="project-body">
+              <div class="project-body-inner">
+                <div class="proj-detail-grid">
+                  <p class="proj-desc">
+                    Machine-learning system focused on detecting hazardous toxic gas signatures and
+                    surfacing fast, readable risk output rather than noisy raw sensor streams.
+                  </p>
+                  <div class="proj-meta">
+                    <div class="chip-row">
+                      <span class="chip">Python</span>
+                      <span class="chip">Machine Learning</span>
+                      <span class="chip">Sensor Analysis</span>
+                    </div>
+                    <a
+                      href="https://github.com/munch007/toxiscope"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="row-cta"
+                    >
+                      VIEW SOURCE <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 -->
+          <article class="project-row reveal">
+            <button class="project-trigger" type="button" aria-expanded="false">
+              <span class="proj-idx mono-tag">02</span>
+              <div class="proj-heading">
+                <h2 class="proj-name">COMMUTEWISE</h2>
+                <span class="proj-kicker mono-tag">GTFS · PUNE TRANSIT PLANNER</span>
+              </div>
+              <span class="proj-year mono-tag">2026</span>
+              <span class="proj-toggle" aria-hidden="true">+</span>
+            </button>
+            <div class="project-body">
+              <div class="project-body-inner">
+                <div class="proj-detail-grid">
+                  <p class="proj-desc">
+                    Data-driven Pune journey planner powered by structured GTFS transit datasets,
+                    mapping real routes and schedules into practical commuter flows.
+                  </p>
+                  <div class="proj-meta">
+                    <div class="chip-row">
+                      <span class="chip">Python</span>
+                      <span class="chip">GTFS</span>
+                      <span class="chip">Transit Modeling</span>
+                    </div>
+                    <a
+                      href="https://github.com/munch007/commutewise"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="row-cta"
+                    >
+                      VIEW SOURCE <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 -->
+          <article class="project-row reveal">
+            <button class="project-trigger" type="button" aria-expanded="false">
+              <span class="proj-idx mono-tag">03</span>
+              <div class="proj-heading">
+                <h2 class="proj-name">ORBIT FLARE</h2>
+                <span class="proj-kicker mono-tag">NASA SPACE APPS · MODIS &amp; VIIRS</span>
+              </div>
+              <span class="proj-year mono-tag">2026</span>
+              <span class="proj-toggle" aria-hidden="true">+</span>
+            </button>
+            <div class="project-body">
+              <div class="project-body-inner">
+                <div class="proj-detail-grid">
+                  <p class="proj-desc">
+                    Built for the NASA Space Apps Challenge 2026 tackling “Harmonization of MODIS
+                    and VIIRS Hot Spots”—unifying thermal satellite fire datasets for clearer
+                    detection and comparison.
+                  </p>
+                  <div class="proj-meta">
+                    <div class="chip-row">
+                      <span class="chip">NASA Space Apps</span>
+                      <span class="chip">Python</span>
+                      <span class="chip">Geospatial Data</span>
+                    </div>
+                    <a
+                      href="https://github.com/munch007/NASA-SPACE-APPS-2026"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="row-cta"
+                    >
+                      VIEW SOURCE <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04 -->
+          <article class="project-row reveal">
+            <button class="project-trigger" type="button" aria-expanded="false">
+              <span class="proj-idx mono-tag">04</span>
+              <div class="proj-heading">
+                <h2 class="proj-name">PUNESAHAYAK</h2>
+                <span class="proj-kicker mono-tag">STREAMLIT · PMPML &amp; TEAM BUILD</span>
+              </div>
+              <span class="proj-year mono-tag">2026</span>
+              <span class="proj-toggle" aria-hidden="true">+</span>
+            </button>
+            <div class="project-body">
+              <div class="project-body-inner">
+                <div class="proj-detail-grid">
+                  <p class="proj-desc">
+                    Four-person smart commute Streamlit web app for Pune. I built the PMPML bus
+                    transport module alongside teammates Sakshi Sharma Belbase (core app),
+                    Aadima Galande (data verification), and Sarthak Chavan (QA testing).
+                  </p>
+                  <div class="proj-meta">
+                    <div class="chip-row">
+                      <span class="chip">Streamlit</span>
+                      <span class="chip">PMPML</span>
+                      <span class="chip">Team of 4</span>
+                    </div>
+                    <a
+                      href="https://github.com/Sakshi-4tech/PuneSahayak"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="row-cta"
+                    >
+                      VIEW SOURCE <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         03 // CREDENTIALS VAULT (Swipeable Liquid Glass Stack)
+         ========================================================= -->
+    <section class="section section-ruled" id="vault">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-tag accent-text">03 // CREDENTIALS VAULT</span>
+          <span class="mono-tag muted" id="deck-counter">01 / 08</span>
+        </div>
+
+        <div class="vault-layout">
+          <div class="vault-copy reveal">
+            <h2 class="display-sub">ORDERED BY<br /><span class="accent-text">IMPACT.</span></h2>
+            <p class="bento-copy">
+              Drag any card left or right like a swipe deck—or use the controls below to inspect
+              each credential in detail. Ranked from NASA &amp; NASSCOM Gold down through club
+              hackathons and quiz milestones.
+            </p>
+            <p class="mono-tag muted hint-line">GESTURE: ← SKIP · → KEEP · TAP FOR BRIEF</p>
+
+            <div class="deck-controls">
+              <button class="deck-btn liquid-glass" id="btn-prev" type="button" aria-label="Previous certificate">
+                ←
+              </button>
+              <button class="deck-btn deck-btn-wide liquid-glass" id="btn-details" type="button">
+                INSPECT BRIEF
+              </button>
+              <button class="deck-btn liquid-glass-red" id="btn-next" type="button" aria-label="Next certificate">
+                →
+              </button>
+            </div>
+          </div>
+
+          <div class="deck-column reveal">
+            <div class="cert-stage" id="cert-stage" role="region" aria-label="Swipeable certificate stack">
+              <!-- Cards injected by js/app.js -->
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 01 Featured Projects -->
-    <section class="sec" id="projects">
-      <div class="lab"><span>01</span> Selected work</div>
-      <div class="plist" id="plist"></div>
-    </section>
-
-    <!-- 02 Organic Growth -->
-    <section class="sec" id="growth">
-      <div class="lab"><span>02</span> Growth</div>
-      <div class="card growth-hero rv">
-        <div class="gh-left">
-          <small id="gMeta"></small>
-          <h3 id="gHeadline"></h3>
-          <p id="gSummary"></p>
+    <!-- =========================================================
+         04 // GITHUB REPO ARCHIVE (Auto-Synced via update-repos.mjs)
+         ========================================================= -->
+    <section class="section section-ruled" id="repos">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-tag accent-text">04 // REPO ARCHIVE</span>
+          <span class="mono-tag muted" id="repo-sync-label">SOURCE: GITHUB.COM/MUNCH007</span>
         </div>
-        <div class="gh-badge">
-          <b>1M+</b>
-          <span>1-week reach</span>
+
+        <div class="repo-toolbar reveal">
+          <div class="filter-pills" id="repo-filters" role="tablist" aria-label="Filter repositories">
+            <button class="filter-pill is-active" data-filter="all" type="button">ALL</button>
+            <button class="filter-pill" data-filter="python" type="button">PYTHON</button>
+            <button class="filter-pill" data-filter="data" type="button">DATA / ML</button>
+            <button class="filter-pill" data-filter="web" type="button">WEB</button>
+            <button class="filter-pill" data-filter="archive" type="button">ARCHIVE</button>
+          </div>
+          <a
+            href="https://github.com/munch007?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mono-tag repo-all-link"
+          >
+            FULL GITHUB ↗
+          </a>
         </div>
-      </div>
-      <div class="cols g-cases" id="gCases"></div>
-    </section>
 
-    <!-- 03 Hackathons -->
-    <section class="sec" id="hackathons">
-      <div class="lab"><span>03</span> Hackathons</div>
-      <div class="cols" id="hk"></div>
-    </section>
-
-    <!-- 04 Coding Profiles -->
-    <section class="sec" id="coding">
-      <div class="lab"><span>04</span> Profiles</div>
-      <div class="cols" id="cp"></div>
-      <div class="langs" id="langs" aria-label="Language distribution"></div>
-      <div class="legend" id="legend"></div>
-    </section>
-
-    <!-- 05 All GitHub Repositories -->
-    <section class="sec" id="repos">
-      <div class="lab"><span>05</span> Repositories <em id="sync"></em></div>
-      <div class="repo-bar">
-        <div class="filters" id="rfilters" role="tablist" aria-label="Filter repositories by language"></div>
-        <a class="repo-all" id="repoAll" target="_blank" rel="noopener" href="https://github.com/munch007?tab=repositories">All on GitHub ↗</a>
-      </div>
-      <div class="cols" id="rl"></div>
-    </section>
-
-    <!-- 06 Experience & Education -->
-    <section class="sec" id="journey">
-      <div class="lab"><span>06</span> Experience &amp; education</div>
-      <div class="two">
-        <div>
-          <h3 class="sh">Experience</h3>
-          <div class="tl" id="exp"></div>
-        </div>
-        <div>
-          <h3 class="sh">Education</h3>
-          <div class="tl" id="edu"></div>
+        <div class="repo-grid" id="repo-grid">
+          <!-- Populated from ./repos.json or built-in verified fallback -->
         </div>
       </div>
     </section>
 
-    <!-- 07 Certificates — Swipeable Deck -->
-    <section class="sec" id="certs">
-      <div class="lab"><span>07</span> Certificates <em id="certCount">01 / 08</em></div>
-      <div class="deck-shell">
-        <div class="deck-stage" id="certDeck" tabindex="0" role="region" aria-label="Swipeable certificates catalogue sorted by importance"></div>
-        <div class="deck-ctrl">
-          <button class="d-btn" id="certPrev" type="button" aria-label="Previous certificate">← Prev</button>
-          <div class="deck-dots" id="certDots" aria-label="Certificate index"></div>
-          <button class="d-btn" id="certNext" type="button" aria-label="Next certificate">Next →</button>
+    <!-- =========================================================
+         CLOSING POSTER MANIFESTO (Inspired by Editorial Dev Stamp)
+         ========================================================= -->
+    <section class="section manifesto" id="manifesto">
+      <div class="container">
+        <div class="manifesto-grid reveal">
+          <div class="manifesto-type">
+            <span class="mono-tag muted">END OF TRANSMISSION // 2026</span>
+            <h2 class="manifesto-title">
+              LESS TALK.<br />
+              MORE<br />
+              <span class="accent-text">DEPLOYS.</span>
+            </h2>
+          </div>
+
+          <div class="stamp-card" aria-label="Personal motto">
+            <span class="stamp-corner stamp-tl mono-tag">MUNCH007</span>
+            <span class="stamp-corner stamp-tr mono-tag">NO.01</span>
+            <p class="stamp-text">
+              NO LAPTOP.<br />
+              NO EXCUSES.<br />
+              JUST SHIP.
+            </p>
+            <span class="stamp-sig mono-tag">— SANCHIT RAUNIYAR // PUNE</span>
+          </div>
         </div>
-        <p class="deck-hint">Swipe or drag card to send it to the back · Tap image to zoom</p>
       </div>
-    </section>
-
-    <!-- 08 Skills -->
-    <section class="sec" id="skills">
-      <div class="lab"><span>08</span> Stack</div>
-      <div class="sk" id="sk"></div>
-    </section>
-
-    <!-- 09 Contact -->
-    <section class="sec contact" id="contact">
-      <div class="lab"><span>09</span> Contact</div>
-      <h2>Say hi<span class="accent-grad">.</span></h2>
-      <p class="muted">Internships, collabs, or an interesting dataset. Drop a note or mail me directly.</p>
-      <div class="btns left">
-        <button class="btn w" id="startc" type="button">Send a note</button>
-        <a class="btn" id="mail" href="#">Email</a>
-        <a class="btn" id="ghl" target="_blank" rel="noopener" href="#">GitHub ↗</a>
-        <a class="btn" id="lil" target="_blank" rel="noopener" href="#">LinkedIn ↗</a>
-      </div>
-      <p class="fine">Pune, India · <span id="mailtxt"></span><span class="kbd-hint"> · <kbd>Ctrl K</kbd></span></p>
     </section>
   </main>
 
-  <nav id="dock" aria-label="Primary navigation"></nav>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="mono-tag muted">© 2026 SANCHIT RAUNIYAR · PUNE, IN</span>
+      <div class="footer-links">
+        <a href="https://github.com/munch007" target="_blank" rel="noopener noreferrer" class="mono-tag">GITHUB ↗</a>
+        <a href="#hero" class="mono-tag" id="footer-orbit-link">ORBIT ↑</a>
+      </div>
+    </div>
+  </footer>
 
-  <!-- Unified Modal / Lightbox -->
-  <div id="md" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="sheet" id="sheet"></div>
-  </div>
-
-  <!-- Command Palette -->
-  <div id="pal" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">
-    <div class="pb">
-      <input id="pi" placeholder="Jump to section, project, repo…" autocomplete="off">
-      <div id="pl"></div>
+  <!-- Certificate Inspection Modal -->
+  <div class="modal-backdrop" id="cert-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card liquid-glass">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close modal">×</button>
+      <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
-  <script src="js/app.js" defer></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>
