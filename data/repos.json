@@ -1,16 +1,120 @@
 {
-  "generated_at": "2026-12-21T10:51:00Z",
-  "source": "snapshot (replaced automatically once the GitHub Action runs)",
-  "user": {"login": "munch007", "public_repos": 9},
+  "generated_at": "2026-12-23T04:28:28.124Z",
+  "source": "github api",
+  "user": {
+    "login": "munch007",
+    "public_repos": 9
+  },
   "repos": [
-    {"name": "Mini-Project", "description": "PMPML bus route comparison dashboard", "language": "Python", "stars": 2, "forks": 0, "pushed_at": "2026-11-29T10:44:50Z", "html_url": "https://github.com/munch007/Mini-Project", "fork": false},
-    {"name": "toxiscope", "description": "Toxic gas detection: ML screening with explainability (MIT-WPU first-year project)", "language": "Python", "stars": 0, "forks": 0, "pushed_at": "2026-11-26T06:17:43Z", "html_url": "https://github.com/munch007/toxiscope", "fork": false},
-    {"name": "AICHESS", "description": "An automated chess bot to play against", "language": null, "stars": 0, "forks": 0, "pushed_at": "2026-11-24T04:02:55Z", "html_url": "https://github.com/munch007/AICHESS", "fork": false},
-    {"name": "NASA-SPACE-APPS-2026", "description": "NASA Space Apps 2026 entry", "language": "HTML", "stars": 1, "forks": 0, "pushed_at": "2026-11-15T15:57:14Z", "html_url": "https://github.com/munch007/NASA-SPACE-APPS-2026", "fork": false},
-    {"name": "commutewise", "description": "Public transport journey planner for Pune", "language": "Python", "stars": 2, "forks": 0, "pushed_at": "2026-11-13T12:34:25Z", "html_url": "https://github.com/munch007/commutewise", "fork": false},
-    {"name": "NPCS", "description": "Vibe-coded website", "language": "HTML", "stars": 0, "forks": 0, "pushed_at": "2026-11-02T14:00:56Z", "html_url": "https://github.com/munch007/NPCS", "fork": false},
-    {"name": "kawaai", "description": "Random projects found on social media, tried out", "language": "HTML", "stars": 0, "forks": 0, "pushed_at": "2026-11-02T09:37:56Z", "html_url": "https://github.com/munch007/kawaai", "fork": false},
-    {"name": "All-LCA-Assingnments", "description": "Assignment work", "language": "Python", "stars": 0, "forks": 0, "pushed_at": "2026-11-01T15:48:30Z", "html_url": "https://github.com/munch007/All-LCA-Assingnments", "fork": false},
-    {"name": "Hacker-rank-and-Nascom-Certifications", "description": "HackerRank and NASSCOM certification records", "language": null, "stars": 0, "forks": 0, "pushed_at": "2026-09-06T11:25:12Z", "html_url": "https://github.com/munch007/Hacker-rank-and-Nascom-Certifications", "fork": false}
+    {
+      "name": "Mini-Project",
+      "description": "PMPML bus route comparison dashboard ",
+      "language": "Python",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-11-29T10:44:50Z",
+      "html_url": "https://github.com/munch007/Mini-Project",
+      "homepage": "",
+      "topics": [
+        "transportation"
+      ],
+      "fork": false
+    },
+    {
+      "name": "toxiscope",
+      "description": "for engineering chemistry project mit wpu fy",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-26T06:17:43Z",
+      "html_url": "https://github.com/munch007/toxiscope",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "AICHESS",
+      "description": "an automed chess bot to play with",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-24T04:02:55Z",
+      "html_url": "https://github.com/munch007/AICHESS",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "NASA-SPACE-APPS-2026",
+      "description": null,
+      "language": "HTML",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-11-15T15:57:14Z",
+      "html_url": "https://github.com/munch007/NASA-SPACE-APPS-2026",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "commutewise",
+      "description": "for pune",
+      "language": "Python",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-11-13T12:34:25Z",
+      "html_url": "https://github.com/munch007/commutewise",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "NPCS",
+      "description": "vibecoded website",
+      "language": "HTML",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-02T14:00:56Z",
+      "html_url": "https://github.com/munch007/NPCS",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "kawaai",
+      "description": "random projects that i find on sm tryout",
+      "language": "HTML",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-02T09:37:56Z",
+      "html_url": "https://github.com/munch007/kawaai",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "All-LCA-Assingnments",
+      "description": null,
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-01T15:48:30Z",
+      "html_url": "https://github.com/munch007/All-LCA-Assingnments",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    },
+    {
+      "name": "Hacker-rank-and-Nascom-Certifications",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-09-06T11:25:12Z",
+      "html_url": "https://github.com/munch007/Hacker-rank-and-Nascom-Certifications",
+      "homepage": "",
+      "topics": [],
+      "fork": false
+    }
   ]
 }
