@@ -1,949 +1,756 @@
-/* Sanchit Rauniyar — Portfolio (v3, performance-first + swipe cert deck) */
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
-const exists = u => fetch(u, { method: "HEAD" }).then(r => r.ok).catch(() => false);
+/* =====================================================================
+   SANCHIT RAUNIYAR // PORTFOLIO RUNTIME
+   Zero dependencies, GPU-only swipe physics, dual-video Mars sequence
+   ===================================================================== */
 
-const isFinePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(() => {
+  'use strict';
 
-const LC = {
-  Python: "#3b82f6",
-  HTML: "#e8643a",
-  JavaScript: "#f1e05a",
-  TypeScript: "#3178c6",
-  CSS: "#a855f7",
-  Java: "#b07219",
-  Other: "#8b8fb0"
-};
-
-function ago(iso) {
-  if (!iso) return "";
-  const d = (Date.now() - new Date(iso)) / 864e5;
-  if (d < 1) return "today";
-  if (d < 2) return "yesterday";
-  if (d < 30) return Math.floor(d) + "d ago";
-  if (d < 365) return Math.floor(d / 30) + "mo ago";
-  return Math.floor(d / 365) + "y ago";
-}
-
-let C, R;
-let allRepos = [];
-let activeLang = "All";
-let certOrder = []; // indices into C.certs; index 0 is top card
-
-const media = {
-  hasOrbit: false,
-  hasZoom: false,
-  zoomLoaded: false,
-  diving: false,
-  pausedByUser: false,
-  canvasRunning: false,
-  canvasRaf: 0,
-  safetyTimer: 0
-};
-
-async function boot() {
-  try {
-    [C, R] = await Promise.all([
-      getJSON("data/content.json"),
-      getJSON("data/repos.json").catch(() => ({ repos: [] }))
-    ]);
-  } catch (e) {
-    console.error("Failed loading data:", e);
-    return;
-  }
-
-  render();
-  dock();
-  palette();
-  setupScrollUI();
-  setupHeroMedia();
-  setupPowerSaving();
-  if (isFinePointer) spotlight();
-  reveal();
-}
-
-function render() {
-  const p = C.person, L = C.links, name = p.name.split(" ");
-  $("#nm1").textContent = name[0];
-  $("#nm2").textContent = name.slice(1).join(" ") + ".";
-  $("#status").textContent = p.status;
-  $("#intro").textContent = p.intro;
-  $("#loc").textContent = p.location;
-  $("#headline").textContent = p.headline;
-  $("#aboutBio").textContent = p.aboutBio;
-  $("#liFol").textContent = `${p.linkedinFollowers} LinkedIn followers`;
-  $("#aboutGh").href = L.github;
-  $("#aboutLi").href = L.linkedin;
-  $("#aboutLc").href = L.leetcode;
-  if (p.photo) $("#avatar").src = p.photo;
-
-  $("#mail").href = "mailto:" + p.email;
-  $("#ghl").href = L.github;
-  $("#lil").href = L.linkedin;
-  $("#mailtxt").textContent = p.email;
-  $("#repoAll").href = `${L.github}?tab=repositories`;
-
-  // Stats
-  $("#stats").innerHTML = C.stats.map(s =>
-    `<div class="stat"><b>${esc(s.big)}</b><span>${esc(s.small)}</span></div>`
-  ).join("");
-
-  // Normalized repos
-  allRepos = (R.repos || []).filter(r => !r.fork);
-  const findRepo = pr => {
-    let r = allRepos.find(x => x.name.toLowerCase() === (pr.repo || "").toLowerCase());
-    if (!r && pr.repoMatch) r = allRepos.find(x => new RegExp(pr.repoMatch, "i").test(x.name));
-    if (!r && pr.repoFallback) r = allRepos.find(x => x.name === pr.repoFallback);
-    return r;
-  };
-
-  // 01 Featured Projects
-  $("#plist").innerHTML = C.projects.map(pr => {
-    const r = findRepo(pr);
-    const gh = r ? r.html_url : `${L.github}/${pr.repoFallback || pr.repo}`;
-    const demoUrl = pr.demo || (r && r.homepage ? r.homepage : "");
-    return `
-      <article class="card proj rv">
-        <div class="proj-top">
-          <div>
-            <small>${esc(pr.kicker)}</small>
-            <h3>${esc(pr.name)}</h3>
-          </div>
-          ${pr.status ? `<span class="status-pill">${esc(pr.status)}</span>` : ""}
-        </div>
-        <p class="prob">${esc(pr.problem)}</p>
-        <ul>${pr.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
-        <div class="tg">${pr.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-        <div class="prow">
-          ${demoUrl ? `<a class="btn w" target="_blank" rel="noopener" href="${esc(demoUrl)}">Live ↗</a>` : ""}
-          <a class="btn" target="_blank" rel="noopener" href="${esc(gh)}">Source ↗</a>
-          <span class="meta">${esc(pr.role)}${r ? ` · ★ ${r.stars} · ${ago(r.pushed_at)}` : ""}</span>
-        </div>
-      </article>`;
-  }).join("");
-
-  // 02 Organic Growth
-  if (C.growth) {
-    const g = C.growth;
-    $("#gMeta").textContent = `${g.agency} · ${g.role} · ${g.date}`;
-    $("#gHeadline").textContent = g.headline;
-    $("#gSummary").textContent = g.summary;
-    $("#gCases").innerHTML = g.cases.map((cs, i) => `
-      <article class="card g-card rv" data-growth="${i}" tabindex="0" role="button" aria-label="View analytics for ${esc(cs.channel)}">
-        <div class="g-top">
-          <span class="g-num">${esc(cs.metric)}</span>
-          <span class="g-chan">${esc(cs.channel)}</span>
-        </div>
-        <div class="g-lbl">${esc(cs.label)}</div>
-        <div class="g-title">${esc(cs.title)}</div>
-        <div class="g-meta">${esc(cs.breakdown)}</div>
-        <span class="g-cta">Analytics screenshot ↗</span>
-      </article>`).join("");
-
-    $$("[data-growth]").forEach(el => {
-      const open = () => {
-        const cs = g.cases[Number(el.dataset.growth)];
-        openLightbox(cs.image, `${cs.channel} · ${cs.metric} views`, `${cs.label} — ${cs.breakdown}`);
-      };
-      el.addEventListener("click", open);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    });
-  }
-
-  // 03 Hackathons (no longer duplicated with Experience clubs)
-  $("#hk").innerHTML = C.hackathons.map(h =>
-    `<div class="card hk rv"><small>${esc(h.date)}</small><h4>${esc(h.title)}</h4><p>${esc(h.sub)}</p></div>`
-  ).join("");
-
-  // 04 Profiles & Languages
-  const stars = allRepos.reduce((a, r) => a + (r.stars || 0), 0);
-  $("#cp").innerHTML =
-    `<div class="card cp rv"><a target="_blank" rel="noopener" href="${esc(L.github)}"><small>GitHub</small><b>${esc(p.githubUser)}</b><p>${allRepos.length} public repos · ${stars} stars ↗</p></a></div>` +
-    `<div class="card cp rv"><a target="_blank" rel="noopener" href="${esc(L.leetcode)}"><small>LeetCode</small><b>${esc(p.githubUser)}</b><p>Problem solving profile ↗</p></a></div>`;
-
-  const cnt = {};
-  allRepos.forEach(r => { const l = r.language || "Other"; cnt[l] = (cnt[l] || 0) + 1; });
-  const ent = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
-  const total = Math.max(1, allRepos.length);
-  $("#langs").innerHTML = ent.map(([l, n]) =>
-    `<i title="${esc(l)}: ${n}" style="width:${(n / total) * 100}%;background:${LC[l] || LC.Other}"></i>`
-  ).join("");
-  $("#legend").innerHTML = ent.map(([l, n]) =>
-    `<span><s style="background:${LC[l] || LC.Other}"></s>${esc(l)} ${n}</span>`
-  ).join("");
-
-  // 05 ALL GitHub Repositories with direct GitHub + Live links & polished descriptions
-  const ov = C.repoOverrides || {};
-  const sortedRepos = [...allRepos].sort((a, b) => {
-    const af = ov[a.name]?.featured ? 1 : 0;
-    const bf = ov[b.name]?.featured ? 1 : 0;
-    if (af !== bf) return bf - af;
-    return new Date(b.pushed_at) - new Date(a.pushed_at);
-  });
-
-  const filterLangs = ["All", ...new Set(sortedRepos.map(r => r.language || "Other"))];
-  const paintRepos = () => {
-    $("#rfilters").innerHTML = filterLangs.map(l =>
-      `<button class="fchip${activeLang === l ? " on" : ""}" data-l="${esc(l)}" type="button">${esc(l)}</button>`
-    ).join("");
-    const shown = activeLang === "All"
-      ? sortedRepos
-      : sortedRepos.filter(r => (r.language || "Other") === activeLang);
-
-    $("#rl").innerHTML = shown.map(r => {
-      const meta = ov[r.name] || {};
-      const desc = meta.description || r.description || "Source repository on GitHub.";
-      const demo = meta.demo || r.homepage || "";
-      const repoUrl = r.html_url || `${L.github}/${r.name}`;
-      return `
-        <article class="card rp rv in">
-          <div class="rp-head">
-            <h4>${esc(meta.label || r.name)}</h4>
-            ${meta.featured ? `<span class="rp-tag">featured</span>` : ""}
-          </div>
-          <span class="rp-slug">${esc(p.githubUser)}/${esc(r.name)}</span>
-          <p>${esc(desc)}</p>
-          <div class="rp-foot">
-            <div class="m"><span>${esc(r.language || "Misc")}</span><span>★ ${r.stars} · ${ago(r.pushed_at)}</span></div>
-            <div class="rp-links">
-              <a class="rbtn" target="_blank" rel="noopener" href="${esc(repoUrl)}">GitHub ↗</a>
-              ${demo ? `<a class="rbtn live" target="_blank" rel="noopener" href="${esc(demo)}">Live ↗</a>` : ""}
-            </div>
-          </div>
-        </article>`;
-    }).join("");
-
-    $$("#rfilters .fchip").forEach(btn => {
-      btn.onclick = () => { activeLang = btn.dataset.l; paintRepos(); if (isFinePointer) spotlight(); };
-    });
-  };
-  paintRepos();
-
-  $("#sync").textContent = R.generated_at
-    ? "synced " + new Date(R.generated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-    : "";
-
-  // 06 Experience & Education
-  const rowHTML = (t, idx, isEdu) => `
-    <div class="card row rv">
-      <h4>${esc(t.title)}</h4>
-      <em>${esc(t.date)}</em>
-      <div class="o">${esc(t.org)}</div>
-      ${t.text ? `<p>${esc(t.text)}</p>` : ""}
-      ${isEdu && t.image ? `<button class="inline-link" type="button" data-edu-img="${idx}">${esc(t.imageLabel || "Report ↗")}</button>` : ""}
-    </div>`;
-  $("#exp").innerHTML = C.experience.map((t, i) => rowHTML(t, i, false)).join("");
-  $("#edu").innerHTML = C.education.map((t, i) => rowHTML(t, i, true)).join("");
-  $$("[data-edu-img]").forEach(btn => {
-    btn.onclick = () => {
-      const t = C.education[Number(btn.dataset.eduImg)];
-      openLightbox(t.image, t.title, t.text);
-    };
-  });
-
-  // 07 Swipeable Certificate Deck (sorted by importance: rank 1 -> N)
-  initCertDeck();
-
-  // 08 Skills
-  $("#sk").innerHTML = Object.entries(C.skills).map(([k, v]) =>
-    `<div><label>${esc(k)}</label><div class="tg">${v.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>`
-  ).join("");
-
-  // Primary Actions
-  $("#startc").onclick = contact;
-  $("#enterBtn").onclick = startDescent;
-  $("#replayBtn").onclick = resetOrbit;
-  $("#skipDive").onclick = finishDescent;
-}
-
-/* ================= SWIPEABLE CERTIFICATE DECK ================= */
-function initCertDeck() {
-  const stage = $("#certDeck");
-  const dotsWrap = $("#certDots");
-  const prevBtn = $("#certPrev");
-  const nextBtn = $("#certNext");
-  const countEl = $("#certCount");
-
-  // Sort strictly by importance rank
-  const sorted = [...C.certs].sort((a, b) => (a.rank || 99) - (b.rank || 99));
-  certOrder = sorted.map((_, i) => i);
-
-  stage.innerHTML = sorted.map((c, idx) => `
-    <article class="ccard${c.hi ? " hi" : ""}" data-idx="${idx}" data-pos="rest">
-      <div class="ccard-top">
-        <span class="ccard-rank">#${esc(c.rank || idx + 1)}</span>
-        <span class="ccard-tier">${esc(c.tier || "Credential")}</span>
-      </div>
-      <div class="ccard-media" data-zoom="${idx}">
-        ${c.image
-          ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="${idx < 2 ? "eager" : "lazy"}" decoding="async">`
-          : `<div class="ccard-badge"><b>${esc(c.badgeCode || "VERIFIED")}</b><span>${esc(c.tier || "Certificate")}</span></div>`
-        }
-      </div>
-      <div class="ccard-info">
-        <span class="ccard-date">${esc(c.date)}</span>
-        <h4>${esc(c.name)}</h4>
-        <div class="ccard-org">${esc(c.org)}</div>
-        ${c.note ? `<p class="ccard-note">${esc(c.note)}</p>` : ""}
-      </div>
-      <span class="ccard-swipe-tag" aria-hidden="true">NEXT</span>
-    </article>`).join("");
-
-  dotsWrap.innerHTML = sorted.map((c, i) =>
-    `<button type="button" data-dot="${i}" aria-label="Show certificate #${i + 1}: ${esc(c.name)}"></button>`
-  ).join("");
-
-  const cards = $$(".ccard");
-  const dots = $$("#certDots button");
-
-  const pad2 = n => String(n).padStart(2, "0");
-
-  function layoutDeck() {
-    cards.forEach(el => {
-      const idx = Number(el.dataset.idx);
-      const pos = certOrder.indexOf(idx);
-      el.style.transform = "";
-      el.style.opacity = "";
-      el.classList.remove("dragging");
-      const tag = el.querySelector(".ccard-swipe-tag");
-      if (tag) tag.style.opacity = "0";
-      el.dataset.pos = pos === 0 ? "0" : pos === 1 ? "1" : pos === 2 ? "2" : "rest";
-    });
-    const topIdx = certOrder[0];
-    countEl.textContent = `${pad2(topIdx + 1)} / ${pad2(sorted.length)} · #${topIdx + 1}`;
-    dots.forEach((d, i) => d.classList.toggle("on", i === topIdx));
-  }
-
-  let animating = false;
-  function cycleNext(dir = -1) {
-    if (animating || certOrder.length < 2) return;
-    animating = true;
-    const topIdx = certOrder[0];
-    const topEl = cards.find(el => Number(el.dataset.idx) === topIdx);
-    const outX = dir * Math.max(window.innerWidth * 0.65, 360);
-    topEl.classList.remove("dragging");
-    topEl.style.transition = "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease";
-    topEl.style.transform = `translate3d(${outX}px, 16px, 0) rotate(${dir * 16}deg)`;
-    topEl.style.opacity = "0";
-
-    setTimeout(() => {
-      // Send swiped certificate cleanly to the back of the queue
-      certOrder.push(certOrder.shift());
-      topEl.style.transition = "none";
-      layoutDeck();
-      requestAnimationFrame(() => { topEl.style.transition = ""; animating = false; });
-    }, 240);
-  }
-
-  function cyclePrev() {
-    if (animating || certOrder.length < 2) return;
-    certOrder.unshift(certOrder.pop());
-    layoutDeck();
-  }
-
-  function jumpTo(targetIdx) {
-    if (animating || certOrder[0] === targetIdx) return;
-    const pos = certOrder.indexOf(targetIdx);
-    if (pos > 0) certOrder = [...certOrder.slice(pos), ...certOrder.slice(0, pos)];
-    layoutDeck();
-  }
-
-  // Pointer drag physics (works smoothly on both touch phone & desktop mouse)
-  let pid = null, sx = 0, sy = 0, dx = 0, dy = 0, locked = false, moved = false, startTs = 0;
-
-  stage.addEventListener("pointerdown", e => {
-    if (animating || e.button > 0) return;
-    const topEl = e.target.closest('.ccard[data-pos="0"]');
-    if (!topEl) return;
-    pid = e.pointerId;
-    sx = e.clientX;
-    sy = e.clientY;
-    dx = 0; dy = 0;
-    locked = false;
-    moved = false;
-    startTs = performance.now();
-  });
-
-  stage.addEventListener("pointermove", e => {
-    if (e.pointerId !== pid) return;
-    const cdx = e.clientX - sx;
-    const cdy = e.clientY - sy;
-    if (!locked) {
-      if (Math.hypot(cdx, cdy) < 8) return;
-      if (Math.abs(cdx) > Math.abs(cdy)) {
-        locked = true;
-        stage.setPointerCapture(pid);
-      } else {
-        // Vertical scroll intent: release drag immediately so page scrolls naturally
-        pid = null;
-        return;
-      }
+  /* -------------------------------------------------------------------
+     1. CERTIFICATES DATA (Ordered by importance)
+     To show a certificate scan photo, add the file path in `img`, e.g.:
+     img: './certs/nasa-2026.jpg'
+     Leave empty ('') to render the clean editorial card with no broken img.
+     ------------------------------------------------------------------- */
+  const CERTIFICATES = [
+    {
+      rank: '01',
+      title: 'Galactic Problem Solver',
+      issuer: 'NASA Space Apps Challenge',
+      date: 'NOV 2026',
+      tier: 'GLOBAL HACKATHON',
+      summary: 'Recognized for building Orbit Flare on the Harmonization of MODIS and VIIRS Hot Spots challenge.',
+      detail: 'Collaborated in the NASA Space Apps 2026 sprint to combine thermal satellite fire datasets (MODIS & VIIRS) into an actionable analysis workflow.',
+      img: ''
+    },
+    {
+      rank: '02',
+      title: 'Python Fundamentals',
+      issuer: 'NASSCOM FutureSkills',
+      date: 'NOV 2026',
+      tier: 'GOLD TIER',
+      summary: 'Gold certification covering core Python programming, control flow, data structures, and practical scripting.',
+      detail: 'Earned Gold recognition demonstrating verified command of foundational Python engineering concepts applied across GTFS and ML projects.',
+      img: ''
+    },
+    {
+      rank: '03',
+      title: 'CodeX',
+      issuer: 'CSI MIT-WPU',
+      date: 'OCT 2026',
+      tier: 'TECHNICAL EVENT',
+      summary: 'Competitive problem-solving and coding showcase hosted by the CSI Student Chapter at MIT World Peace University.',
+      detail: 'Participated in campus engineering challenges emphasizing algorithmic rigor, verification, and edge-case discipline.',
+      img: ''
+    },
+    {
+      rank: '04',
+      title: 'Cyber Job Simulation',
+      issuer: 'Deloitte',
+      date: 'NOV 2025',
+      tier: 'INDUSTRY SIM',
+      summary: 'Practical simulation covering cybersecurity triage, log inspection, and incident-response thinking.',
+      detail: 'Completed Deloitte virtual cybersecurity tasks modeled after real-world analyst workflows and threat identification.',
+      img: ''
+    },
+    {
+      rank: '05',
+      title: 'Merit Award',
+      issuer: 'Globuss',
+      date: '2024–25',
+      tier: 'MERIT',
+      summary: 'Academic merit recognition for consistent performance and disciplined problem-solving.',
+      detail: 'Awarded for overall academic standing during the 2024–25 cycle.',
+      img: ''
+    },
+    {
+      rank: '06',
+      title: 'Elite Quiz 3.0',
+      issuer: 'Participation Award',
+      date: '2025–26',
+      tier: 'QUIZ',
+      summary: 'Competitive general and analytical quiz participation across multi-round rapid-fire formats.',
+      detail: 'Tested speed, breadth of recall, and logical elimination under time pressure.',
+      img: ''
+    },
+    {
+      rank: '07',
+      title: 'Bharatiya Gyan Quiz',
+      issuer: 'Participation Award',
+      date: '2025–26',
+      tier: 'QUIZ',
+      summary: 'National knowledge quiz exploring heritage, science, and contemporary Indian context.',
+      detail: 'Participated in structured quiz evaluation covering multidisciplinary topics.',
+      img: ''
+    },
+    {
+      rank: '08',
+      title: 'WDRA Awareness Quiz',
+      issuer: 'Participation Award',
+      date: '2025–26',
+      tier: 'QUIZ',
+      summary: 'Quiz certification covering warehousing standards, logistics awareness, and regulatory basics.',
+      detail: 'Completed awareness assessment focused on operational and regulatory fundamentals.',
+      img: ''
     }
-    moved = true;
-    dx = cdx;
-    dy = cdy;
-    const topEl = cards.find(el => Number(el.dataset.idx) === certOrder[0]);
-    const nextEl = cards.find(el => Number(el.dataset.idx) === certOrder[1]);
-    topEl.classList.add("dragging");
-    topEl.style.transform = `translate3d(${dx}px, ${dy * 0.08}px, 0) rotate(${dx * 0.045}deg)`;
-
-    const progress = Math.min(1, Math.abs(dx) / 140);
-    const tag = topEl.querySelector(".ccard-swipe-tag");
-    if (tag) {
-      tag.textContent = dx >= 0 ? "BACK ↻" : "NEXT →";
-      tag.style.opacity = String(Math.min(1, progress * 1.4));
-    }
-    if (nextEl) {
-      const sc = 0.955 + 0.045 * progress;
-      const ty = 14 - 14 * progress;
-      nextEl.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
-      nextEl.style.opacity = String((0.78 + 0.22 * progress).toFixed(2));
-    }
-  });
-
-  const endDrag = e => {
-    if (e.pointerId !== pid) return;
-    const topEl = cards.find(el => Number(el.dataset.idx) === certOrder[0]);
-    const dt = Math.max(1, performance.now() - startTs);
-    const velocity = Math.abs(dx) / dt; // px/ms
-    const didSwipe = moved && (Math.abs(dx) > 78 || (Math.abs(dx) > 36 && velocity > 0.45));
-    const wasTap = !moved;
-    pid = null;
-
-    if (didSwipe) {
-      cycleNext(dx >= 0 ? 1 : -1);
-    } else if (wasTap) {
-      const mediaBox = e.target.closest("[data-zoom]");
-      if (mediaBox) {
-        const c = sorted[Number(mediaBox.dataset.zoom)];
-        if (c.image) openLightbox(c.image, c.name, `${c.org} · ${c.date}`);
-      }
-    } else if (topEl) {
-      layoutDeck();
-    }
-  };
-
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
-
-  prevBtn.onclick = cyclePrev;
-  nextBtn.onclick = () => cycleNext(-1);
-  dots.forEach(d => d.onclick = () => jumpTo(Number(d.dataset.dot)));
-  stage.addEventListener("keydown", e => {
-    if (e.key === "ArrowRight") { e.preventDefault(); cycleNext(-1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); cyclePrev(); }
-  });
-
-  layoutDeck();
-}
-
-/* ================= DUAL-VIDEO MARS HERO (Zero runaway canvas) ================= */
-async function setupHeroMedia() {
-  const rb = $("#resumeBtn");
-  exists(C.links.resume).then(ok => { if (ok) { rb.href = C.links.resume; rb.hidden = false; } });
-
-  const orbitEl = $("#orbitVideo");
-  const zoomEl = $("#zoomVideo");
-  const V = C.videos || { orbit: "media/mars-orbit-loop.mp4", zoom: "media/mars-zoom-in.mp4", fallbackHero: "media/hero.mp4" };
-
-  // Start lightweight canvas fallback ONLY if video isn't ready after 1.6s or missing
-  let fallbackTimer = setTimeout(() => {
-    if (!media.hasOrbit) startMarsCanvas();
-  }, 1600);
-
-  const [hasOrbit, hasZoom, hasLegacy] = await Promise.all([
-    exists(V.orbit),
-    exists(V.zoom),
-    exists(V.fallbackHero)
-  ]);
-
-  const orbitSrc = hasOrbit ? V.orbit : (hasLegacy ? V.fallbackHero : null);
-  const muteBtn = $("#muteBtn");
-
-  if (orbitSrc) {
-    orbitEl.src = orbitSrc;
-    orbitEl.addEventListener("canplay", () => {
-      clearTimeout(fallbackTimer);
-      media.hasOrbit = true;
-      orbitEl.classList.add("on");
-      stopMarsCanvas();
-      muteBtn.hidden = false;
-
-      if (!reduceMotion) orbitEl.play().catch(() => {});
-      else { media.pausedByUser = true; muteBtn.textContent = "Play"; }
-
-      // Defer loading zoom video until orbit is already smooth and ready
-      if (hasZoom && !media.zoomLoaded) {
-        setTimeout(() => loadZoomVideo(V.zoom), 900);
-      }
-    }, { once: true });
-
-    orbitEl.addEventListener("error", () => {
-      clearTimeout(fallbackTimer);
-      if (!media.hasOrbit) startMarsCanvas();
-    }, { once: true });
-
-    muteBtn.onclick = () => {
-      const target = media.diving && media.hasZoom ? zoomEl : orbitEl;
-      if (target.paused) {
-        media.pausedByUser = false;
-        target.play().catch(() => {});
-        muteBtn.textContent = "Pause";
-      } else {
-        media.pausedByUser = true;
-        target.pause();
-        muteBtn.textContent = "Play";
-      }
-    };
-  } else {
-    clearTimeout(fallbackTimer);
-    startMarsCanvas();
-  }
-
-  if (hasZoom) media.hasZoom = true;
-}
-
-function loadZoomVideo(src) {
-  if (media.zoomLoaded) return;
-  media.zoomLoaded = true;
-  const zoomEl = $("#zoomVideo");
-  zoomEl.preload = "auto";
-  zoomEl.src = src;
-
-  // Trigger descent completion cleanly right as canyon arrives — avoids 5s dead trailing freeze
-  zoomEl.addEventListener("timeupdate", () => {
-    if (!media.diving || !zoomEl.duration || !isFinite(zoomEl.duration)) return;
-    const cutAt = Math.min(zoomEl.duration * 0.62, 5.6);
-    if (zoomEl.currentTime >= cutAt) finishDescent();
-  });
-  zoomEl.addEventListener("ended", () => { if (media.diving) finishDescent(); });
-  zoomEl.addEventListener("error", () => {
-    media.hasZoom = false;
-    if (media.diving) finishDescent();
-  });
-}
-
-function startDescent() {
-  if (media.diving) return;
-  if (reduceMotion) { go("about"); return; }
-
-  const hero = $("#home");
-  const orbitEl = $("#orbitVideo");
-  const zoomEl = $("#zoomVideo");
-  const skipBtn = $("#skipDive");
-  const replayBtn = $("#replayBtn");
-
-  media.diving = true;
-  document.body.classList.add("is-diving");
-  hero.classList.add("diving");
-  skipBtn.hidden = false;
-  replayBtn.hidden = false;
-  $("#modeTxt").textContent = "descending";
-
-  const V = C.videos || { zoom: "media/mars-zoom-in.mp4" };
-  if (media.hasZoom) {
-    if (!media.zoomLoaded) loadZoomVideo(V.zoom);
-    zoomEl.currentTime = 0;
-    zoomEl.classList.add("on");
-    zoomEl.play().catch(() => finishDescent());
-
-    setTimeout(() => {
-      if (media.hasOrbit && media.diving) orbitEl.pause();
-    }, 650);
-
-    clearTimeout(media.safetyTimer);
-    media.safetyTimer = setTimeout(() => {
-      if (media.diving) finishDescent();
-    }, 7500);
-  } else {
-    setTimeout(finishDescent, 520);
-  }
-}
-
-function finishDescent() {
-  clearTimeout(media.safetyTimer);
-  const flash = $("#diveFlash");
-  $("#skipDive").hidden = true;
-
-  // Fade to solid obsidian veil, jump cleanly to #about (no ghost text over canyon!)
-  flash.classList.add("on");
-  setTimeout(() => {
-    const about = document.getElementById("about");
-    if (about) {
-      const top = about.getBoundingClientRect().top + scrollY - 8;
-      window.scrollTo({ top, behavior: "instant" });
-    }
-    const zoomEl = $("#zoomVideo");
-    zoomEl.pause();
-    zoomEl.classList.remove("on");
-    document.body.classList.remove("is-diving");
-    media.diving = false;
-    $("#modeTxt").textContent = "surface";
-
-    requestAnimationFrame(() => {
-      setTimeout(() => flash.classList.remove("on"), 120);
-    });
-  }, 380);
-}
-
-function resetOrbit() {
-  clearTimeout(media.safetyTimer);
-  media.diving = false;
-  document.body.classList.remove("is-diving");
-
-  const zoomEl = $("#zoomVideo");
-  const orbitEl = $("#orbitVideo");
-  zoomEl.pause();
-  zoomEl.currentTime = 0;
-  zoomEl.classList.remove("on");
-
-  $("#diveFlash").classList.remove("on");
-  $("#skipDive").hidden = true;
-  $("#home").classList.remove("diving");
-  $("#modeTxt").textContent = "orbit";
-
-  if (media.hasOrbit && !media.pausedByUser) orbitEl.play().catch(() => {});
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function setupPowerSaving() {
-  const orbitEl = $("#orbitVideo");
-  const hero = $("#home");
-  if (!("IntersectionObserver" in window)) return;
-
-  const io = new IntersectionObserver(entries => {
-    const visible = entries[0].isIntersecting;
-    if (visible && !media.diving) {
-      hero.classList.remove("diving");
-      $("#modeTxt").textContent = "orbit";
-    }
-    if (!media.hasOrbit || media.pausedByUser || media.diving) return;
-    if (visible) orbitEl.play().catch(() => {});
-    else orbitEl.pause();
-  }, { threshold: 0.08 });
-  io.observe(hero);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!media.hasOrbit || media.pausedByUser) return;
-    if (document.hidden) orbitEl.pause();
-    else if (hero.getBoundingClientRect().bottom > 0 && !media.diving) orbitEl.play().catch(() => {});
-  });
-}
-
-/* Lightweight fallback canvas — stops completely when MP4 plays */
-function startMarsCanvas() {
-  if (media.canvasRunning) return;
-  media.canvasRunning = true;
-  const cv = $("#marsCanvas"), cx = cv.getContext("2d");
-  cv.classList.add("on");
-  let W = 0, H = 0, stars = [];
-
-  const resize = () => {
-    W = Math.max(300, cv.clientWidth);
-    H = Math.max(400, cv.clientHeight);
-    cv.width = W;
-    cv.height = H;
-    stars = Array.from({ length: 90 }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H * 0.78,
-      r: Math.random() * 1.2 + 0.3,
-      sp: Math.random() * 0.25 + 0.08
-    }));
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  function frame() {
-    if (!media.canvasRunning) return;
-    cx.fillStyle = "#040206";
-    cx.fillRect(0, 0, W, H);
-    cx.fillStyle = "rgba(255,244,236,0.75)";
-    for (const s of stars) {
-      if (!reduceMotion) {
-        s.x -= s.sp;
-        if (s.x < 0) s.x = W;
-      }
-      cx.fillRect(s.x, s.y, s.r, s.r);
-    }
-    const R = Math.max(W * 0.95, H * 1.15);
-    const cy = H * 0.79 + R * 0.93;
-    const g = cx.createRadialGradient(W * 0.5, cy - R * 0.94, R * 0.06, W * 0.5, cy, R);
-    g.addColorStop(0, "#d9572d");
-    g.addColorStop(0.28, "#7e2011");
-    g.addColorStop(1, "#140504");
-    cx.fillStyle = g;
-    cx.beginPath();
-    cx.arc(W * 0.5, cy, R, 0, Math.PI * 2);
-    cx.fill();
-    if (!reduceMotion) media.canvasRaf = requestAnimationFrame(frame);
-  }
-  frame();
-}
-
-function stopMarsCanvas() {
-  media.canvasRunning = false;
-  cancelAnimationFrame(media.canvasRaf);
-  const cv = $("#marsCanvas");
-  cv.classList.remove("on");
-}
-
-/* ================= SCROLL, CLOCK, REVEAL ================= */
-function setupScrollUI() {
-  const prog = $("#prog");
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      const ratio = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0;
-      prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      ticking = false;
-    });
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  // Track active dock icon with IntersectionObserver (no scroll-time layout thrashing)
-  const sections = ["home", "projects", "growth", "repos", "journey", "certs", "contact"]
-    .map(id => document.getElementById(id))
-    .filter(Boolean);
-  if ("IntersectionObserver" in window) {
-    const sio = new IntersectionObserver(entries => {
-      const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (vis[0]) {
-        const id = vis[0].target.id;
-        $$("#dock a[data-s]").forEach(a => a.classList.toggle("cur", a.dataset.s === id));
-      }
-    }, { rootMargin: "-35% 0px -50% 0px", threshold: [0, 0.25, 0.5] });
-    sections.forEach(s => sio.observe(s));
-  }
-
-  const tickClock = () => {
-    $("#clock").textContent = new Date().toLocaleTimeString("en-GB", {
-      timeZone: "Asia/Kolkata",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  };
-  tickClock();
-  setInterval(tickClock, 15000);
-}
-
-function spotlight() {
-  $$(".card").forEach(c => {
-    if (c.dataset.spot) return;
-    c.dataset.spot = "1";
-    c.addEventListener("mousemove", e => {
-      const b = c.getBoundingClientRect();
-      c.style.setProperty("--mx", (e.clientX - b.left) + "px");
-      c.style.setProperty("--my", (e.clientY - b.top) + "px");
-    }, { passive: true });
-  });
-}
-
-function reveal() {
-  if (!("IntersectionObserver" in window) || reduceMotion) {
-    $$(".rv").forEach(el => el.classList.add("in"));
-    return;
-  }
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-    });
-  }, { threshold: 0.06 });
-  $$(".rv").forEach(el => io.observe(el));
-}
-
-/* ================= MODAL / LIGHTBOX / CONTACT (blur resets mobile zoom) ================= */
-const md = $("#md"), sheet = $("#sheet");
-function openModal(html, wide = false) {
-  sheet.classList.toggle("wide", wide);
-  sheet.innerHTML = `<button class="x" type="button" aria-label="Close">✕</button>` + html;
-  md.classList.add("on");
-  md.setAttribute("aria-hidden", "false");
-  sheet.querySelector(".x").onclick = closeModal;
-}
-function closeModal() {
-  if (document.activeElement && typeof document.activeElement.blur === "function") {
-    document.activeElement.blur();
-  }
-  md.classList.remove("on");
-  md.setAttribute("aria-hidden", "true");
-}
-md.addEventListener("click", e => { if (e.target === md) closeModal(); });
-
-function openLightbox(src, title, subtitle) {
-  openModal(`
-    <img class="lb-img" src="${esc(src)}" alt="${esc(title)}">
-    <div class="lb-cap">
-      <h4>${esc(title)}</h4>
-      <p>${esc(subtitle)}</p>
-    </div>
-  `, true);
-}
-
-function contact() {
-  let step = 0, name = "", msg = "";
-  const email = C.person.email, first = C.person.name.split(" ")[0];
-  const bars = n => `<div class="stp"><i class="${n >= 0 ? "on" : ""}"></i><i class="${n >= 1 ? "on" : ""}"></i></div>`;
-
-  function show() {
-    if (step === 0) {
-      openModal(`${bars(0)}<div class="q">What's your name?</div><div class="qs">Quick intro before the note.</div><input id="cf" placeholder="Your name" autocomplete="name"><button class="btn w" id="nx" type="button">Next →</button>`);
-    } else if (step === 1) {
-      openModal(`${bars(1)}<div class="q">Hey ${esc(name)}, what's up?</div><div class="qs">Internship, collab, or an idea.</div><textarea id="cf" rows="3" placeholder="Type here"></textarea><button class="btn w" id="nx" type="button">${C.contactEndpoint ? "Send" : "Prepare note"}</button>`);
-    } else {
-      const m = `Hi ${first}, I'm ${name}. ${msg}`;
-      openModal(`
-        <div class="ok">✓</div>
-        <div class="q">Ready to send.</div>
-        <div class="qs">Copy the note or open your mail app.</div>
-        <div class="msg">${esc(m)}</div>
-        <button class="btn w" id="copyMsg" type="button">Copy note</button>
-        <a class="btn" href="mailto:${esc(email)}?subject=${encodeURIComponent("Hello from your portfolio")}&body=${encodeURIComponent(m)}">Open email (${esc(email)})</a>
-      `);
-      $("#copyMsg").onclick = async () => {
-        try { await navigator.clipboard.writeText(m); $("#copyMsg").textContent = "Copied ✓"; }
-        catch { $("#copyMsg").textContent = "Select & copy above"; }
-      };
-      return;
-    }
-
-    const f = $("#cf");
-    const next = async () => {
-      const v = f.value.trim();
-      if (!v) { f.style.borderColor = "#ff6b6b"; return; }
-      if (step === 0) { name = v; step++; show(); }
-      else {
-        msg = v;
-        if (C.contactEndpoint) {
-          try {
-            const res = await fetch(C.contactEndpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Accept: "application/json" },
-              body: JSON.stringify({ name, message: msg })
-            });
-            if (res.ok) {
-              openModal(`<div class="ok">✓</div><div class="q">Sent.</div><div class="qs">I'll reply at your contact info soon.</div><button class="btn w" id="doneC" type="button">Done</button>`);
-              $("#doneC").onclick = closeModal;
-              return;
-            }
-          } catch {}
-        }
-        step++;
-        show();
-      }
-    };
-    $("#nx").onclick = next;
-    f.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); next(); } });
-  }
-  show();
-}
-
-/* ================= DOCK & COMMAND PALETTE ================= */
-const IC = {
-  home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
-  projects: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/>',
-  growth: '<path d="M4 19V5M4 19h16M8 15l4-5 4 3 4-6"/>',
-  repos: '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
-  journey: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
-  certs: '<circle cx="12" cy="9" r="5"/><path d="M9 14l-1.5 7L12 18.5 16.5 21 15 14"/>',
-  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'
-};
-
-const NAV = [
-  ["Home", "home"],
-  ["Work", "projects"],
-  ["Growth", "growth"],
-  ["Repos", "repos"],
-  ["Journey", "journey"],
-  ["Certs", "certs"],
-  ["Contact", "contact"]
-];
-
-function dock() {
-  const d = $("#dock");
-  d.innerHTML = NAV.map(n =>
-    `<a href="#${n[1]}" data-s="${n[1]}" aria-label="${n[0]}"><em>${n[0]}</em><svg viewBox="0 0 24 24">${IC[n[1]]}</svg></a>`
-  ).join("") + `<a id="dp" role="button" tabindex="0" aria-label="Search"><em>Search</em><svg viewBox="0 0 24 24">${IC.search}</svg></a>`;
-
-  if (isFinePointer) {
-    const mag = x => $$("#dock a").forEach(a => {
-      const b = a.getBoundingClientRect();
-      const sc = x == null ? 1 : (1 + Math.max(0, 1 - Math.abs(x - (b.left + b.width / 2)) / 100) * 0.4).toFixed(2);
-      a.style.setProperty("--sc", sc);
-    });
-    d.addEventListener("mousemove", e => mag(e.clientX));
-    d.addEventListener("mouseleave", () => mag(null));
-  }
-  $("#dp").onclick = () => pal(1);
-}
-
-let sel = 0, cur = [], CMDS = [];
-const go = id => document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-
-function pal(on) {
-  if (!on && document.activeElement && typeof document.activeElement.blur === "function") {
-    document.activeElement.blur();
-  }
-  $("#pal").classList.toggle("on", !!on);
-  $("#pal").setAttribute("aria-hidden", String(!on));
-  if (on) { $("#pi").value = ""; filt(); }
-}
-
-function filt() {
-  const q = $("#pi").value.toLowerCase();
-  cur = CMDS.filter(c => c.t.toLowerCase().includes(q));
-  sel = 0;
-  paint();
-}
-
-function paint() {
-  $("#pl").innerHTML = cur.map((c, i) =>
-    `<div class="${i === sel ? "sel" : ""}" data-i="${i}">${esc(c.t)}<small>${esc(c.k)}</small></div>`
-  ).join("");
-}
-
-function palette() {
-  const L = C.links;
-  CMDS = [
-    { t: "Enter surface (Mars descent)", k: "action", f: startDescent },
-    { t: "Replay Mars orbit", k: "action", f: resetOrbit },
-    ...NAV.map(n => ({ t: "Go to " + n[0], k: "section", f: () => go(n[1]) })),
-    ...C.projects.map(p => ({ t: "Project: " + p.name, k: "work", f: () => go("projects") })),
-    ...C.projects.filter(p => p.demo).map(p => ({ t: "Live demo: " + p.name, k: "demo", f: () => window.open(p.demo, "_blank") })),
-    ...allRepos.map(r => ({ t: "Repo: " + r.name, k: "github", f: () => window.open(r.html_url || `${L.github}/${r.name}`, "_blank") })),
-    { t: "Send a note", k: "action", f: contact },
-    { t: "Copy email", k: "action", f: () => navigator.clipboard?.writeText(C.person.email).catch(() => {}) },
-    { t: "GitHub profile", k: "link", f: () => window.open(L.github, "_blank") },
-    { t: "LinkedIn profile", k: "link", f: () => window.open(L.linkedin, "_blank") },
-    { t: "LeetCode profile", k: "link", f: () => window.open(L.leetcode, "_blank") }
   ];
 
-  $("#pi").addEventListener("input", filt);
-  $("#pl").addEventListener("click", e => {
-    const d = e.target.closest("[data-i]");
-    if (d) { const c = cur[Number(d.dataset.i)]; pal(0); c.f(); }
-  });
-  $("#pal").addEventListener("click", e => { if (e.target.id === "pal") pal(0); });
+  /* -------------------------------------------------------------------
+     2. VERIFIED FALLBACK REPOS (Used if ./repos.json hasn't been synced yet)
+     ------------------------------------------------------------------- */
+  const FALLBACK_REPOS = [
+    {
+      name: 'toxiscope',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/toxiscope',
+      description: 'ML-based toxic gas detection prototype translating noisy sensor patterns into clear hazard classification.',
+      language: 'Python',
+      category: 'data',
+      updated: '2026'
+    },
+    {
+      name: 'commutewise',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/commutewise',
+      description: 'GTFS-based Pune public transport journey planner built to model real commuter routes and stops.',
+      language: 'Python',
+      category: 'data',
+      updated: '2026'
+    },
+    {
+      name: 'NASA-SPACE-APPS-2026',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/NASA-SPACE-APPS-2026',
+      description: 'Orbit Flare — NASA Space Apps 2026 submission harmonizing MODIS and VIIRS wildfire hotspot feeds.',
+      language: 'Python',
+      category: 'data',
+      updated: '2026'
+    },
+    {
+      name: 'PuneSahayak',
+      owner: 'Sakshi-4tech',
+      url: 'https://github.com/Sakshi-4tech/PuneSahayak',
+      description: 'Team Streamlit commute dashboard for Pune. Contributed the PMPML bus transport routing module.',
+      language: 'Python',
+      category: 'web',
+      updated: '2026'
+    },
+    {
+      name: 'AICHESS',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/AICHESS',
+      description: 'Chess engine experiment exploring board evaluation logic and move-search strategies.',
+      language: 'Python',
+      category: 'python',
+      updated: '2026'
+    },
+    {
+      name: 'Mini-Project',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/Mini-Project',
+      description: 'Modular coursework build combining Python backend logic with mobile-ready experimentation.',
+      language: 'Python',
+      category: 'web',
+      updated: '2026'
+    },
+    {
+      name: 'kawaai',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/kawaai',
+      description: 'Experimental project repository exploring web UI ideas and interactive layout prototypes.',
+      language: 'Web',
+      category: 'web',
+      updated: '2026'
+    },
+    {
+      name: 'NPCS',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/NPCS',
+      description: 'Structured code prototype and systems exercise under the munch007 GitHub workspace.',
+      language: 'Code',
+      category: 'archive',
+      updated: '2026'
+    },
+    {
+      name: 'All-LCA-Assingnments',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/All-LCA-Assingnments',
+      description: 'Archive of academic engineering assignments and verified lab submissions.',
+      language: 'Archive',
+      category: 'archive',
+      updated: '2026'
+    },
+    {
+      name: 'Hacker-rank-and-Nascom-Certifications',
+      owner: 'munch007',
+      url: 'https://github.com/munch007/Hacker-rank-and-Nascom-Certifications',
+      description: 'Collected HackerRank and NASSCOM certification records and practice artifacts.',
+      language: 'Docs',
+      category: 'archive',
+      updated: '2026'
+    }
+  ];
 
-  addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      pal(!$("#pal").classList.contains("on"));
+  const escapeHtml = (str) =>
+    String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  /* -------------------------------------------------------------------
+     3. LIVE PUNE IST CLOCK
+     ------------------------------------------------------------------- */
+  const clockEl = document.getElementById('ist-clock');
+  if (clockEl) {
+    const fmt = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+    const tick = () => {
+      clockEl.textContent = `IST // ${fmt.format(new Date())}`;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* -------------------------------------------------------------------
+     4. DUAL-VIDEO MARS HERO SEQUENCE (with graceful fallbacks)
+     ------------------------------------------------------------------- */
+  const hero = document.getElementById('hero');
+  const vidOrbit = document.getElementById('vid-orbit');
+  const vidZoom = document.getElementById('vid-zoom');
+  const heroFlash = document.getElementById('hero-flash');
+  const enterBtn = document.getElementById('enter-orbit-btn');
+  const replayBtn = document.getElementById('replay-orbit-btn');
+  const footerOrbitLink = document.getElementById('footer-orbit-link');
+  const navHome = document.getElementById('nav-home');
+
+  let isZooming = false;
+  let orbitTriedFallback = false;
+
+  if (vidOrbit) {
+    vidOrbit.addEventListener('error', () => {
+      if (!orbitTriedFallback) {
+        orbitTriedFallback = true;
+        vidOrbit.src = './hero.mp4';
+        vidOrbit.load();
+        vidOrbit.play().catch(() => {});
+      } else {
+        vidOrbit.classList.remove('is-active');
+      }
+    });
+  }
+
+  const finishZoom = () => {
+    const target = document.getElementById('about');
+    if (heroFlash) heroFlash.classList.add('is-active');
+
+    setTimeout(() => {
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setTimeout(() => {
+        if (heroFlash) heroFlash.classList.remove('is-active');
+        if (hero) hero.classList.remove('is-zooming');
+        if (vidZoom) {
+          vidZoom.classList.remove('is-playing');
+          vidZoom.pause();
+          vidZoom.currentTime = 0;
+        }
+        if (vidOrbit) {
+          vidOrbit.classList.add('is-active');
+          vidOrbit.play().catch(() => {});
+        }
+        isZooming = false;
+      }, 520);
+    }, 180);
+  };
+
+  if (enterBtn) {
+    enterBtn.addEventListener('click', () => {
+      if (isZooming) return;
+      isZooming = true;
+      if (hero) hero.classList.add('is-zooming');
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || !vidZoom) {
+        finishZoom();
+        return;
+      }
+
+      let done = false;
+      const safeFinish = () => {
+        if (done) return;
+        done = true;
+        vidZoom.removeEventListener('ended', safeFinish);
+        vidZoom.removeEventListener('error', safeFinish);
+        clearTimeout(fallbackTimer);
+        finishZoom();
+      };
+
+      const fallbackTimer = setTimeout(safeFinish, 3600);
+      vidZoom.addEventListener('ended', safeFinish, { once: true });
+      vidZoom.addEventListener('error', safeFinish, { once: true });
+
+      try {
+        vidZoom.currentTime = 0;
+        vidZoom.classList.add('is-playing');
+        const playPromise = vidZoom.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            clearTimeout(fallbackTimer);
+            setTimeout(safeFinish, 520);
+          });
+        }
+      } catch {
+        clearTimeout(fallbackTimer);
+        setTimeout(safeFinish, 450);
+      }
+    });
+  }
+
+  const returnToOrbit = (e) => {
+    if (e) e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (vidOrbit) vidOrbit.play().catch(() => {});
+  };
+  if (replayBtn) replayBtn.addEventListener('click', returnToOrbit);
+  if (footerOrbitLink) footerOrbitLink.addEventListener('click', returnToOrbit);
+  if (navHome) navHome.addEventListener('click', returnToOrbit);
+
+  /* -------------------------------------------------------------------
+     5. NAV PROGRESS BAR, ACTIVE LINKS & ORBIT FAB (rAF throttled)
+     ------------------------------------------------------------------- */
+  const progressBar = document.getElementById('nav-progress');
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav]'));
+  const observedSections = navLinks
+    .map((link) => document.getElementById(link.dataset.nav))
+    .filter(Boolean);
+
+  let tickingScroll = false;
+  const updateScrollUI = () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${pct})`;
+    }
+    if (replayBtn) {
+      replayBtn.classList.toggle('is-visible', scrollTop > window.innerHeight * 0.72);
+    }
+    tickingScroll = false;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!tickingScroll) {
+        tickingScroll = true;
+        requestAnimationFrame(updateScrollUI);
+      }
+    },
+    { passive: true }
+  );
+  updateScrollUI();
+
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navLinks.forEach((a) => {
+              a.classList.toggle('is-active', a.dataset.nav === id);
+            });
+          }
+        });
+      },
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
+    );
+    observedSections.forEach((sec) => sectionObserver.observe(sec));
+
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* -------------------------------------------------------------------
+     6. PROJECT ACCORDION ROWS
+     ------------------------------------------------------------------- */
+  const projectRows = Array.from(document.querySelectorAll('.project-row'));
+  projectRows.forEach((row) => {
+    const btn = row.querySelector('.project-trigger');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const willOpen = !row.classList.contains('is-open');
+      projectRows.forEach((other) => {
+        other.classList.remove('is-open');
+        const otherBtn = other.querySelector('.project-trigger');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        row.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* -------------------------------------------------------------------
+     7. SWIPEABLE CERTIFICATE VAULT (Pointer Events + Touch-Safe Lock)
+     ------------------------------------------------------------------- */
+  const certStage = document.getElementById('cert-stage');
+  const deckCounter = document.getElementById('deck-counter');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnDetails = document.getElementById('btn-details');
+
+  let currentIndex = 0;
+
+  const updateCounter = () => {
+    if (!deckCounter) return;
+    const shown = Math.min(currentIndex + 1, CERTIFICATES.length);
+    const total = String(CERTIFICATES.length).padStart(2, '0');
+    deckCounter.textContent =
+      currentIndex >= CERTIFICATES.length
+        ? `DONE // ${total}`
+        : `${String(shown).padStart(2, '0')} / ${total}`;
+  };
+
+  const renderDeck = () => {
+    if (!certStage) return;
+    updateCounter();
+    certStage.innerHTML = '';
+
+    if (currentIndex >= CERTIFICATES.length) {
+      const empty = document.createElement('div');
+      empty.className = 'deck-empty liquid-glass';
+      empty.innerHTML = `
+        <span class="mono-tag accent-text">VAULT CLEARED</span>
+        <p class="bento-copy">You’ve reviewed all ${CERTIFICATES.length} credentials.</p>
+        <button type="button" class="cta-btn liquid-glass-red" id="reset-deck-btn">
+          RESET DECK <span>↺</span>
+        </button>
+      `;
+      certStage.appendChild(empty);
+      const resetBtn = empty.querySelector('#reset-deck-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          currentIndex = 0;
+          renderDeck();
+        });
+      }
       return;
     }
-    if (e.key === "Escape") { pal(0); closeModal(); return; }
-    if (!$("#pal").classList.contains("on")) return;
-    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(cur.length - 1, sel + 1); paint(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
-    else if (e.key === "Enter" && cur[sel]) { const c = cur[sel]; pal(0); c.f(); }
-  });
-}
 
-boot();
+    const visibleSlice = CERTIFICATES.slice(currentIndex, currentIndex + 3);
+    // Render bottom-to-top so index 0 is on top
+    for (let i = visibleSlice.length - 1; i >= 0; i--) {
+      const cert = visibleSlice[i];
+      const card = document.createElement('article');
+      card.className = 'cert-card';
+      card.dataset.stackPos = String(i);
+
+      const scale = 1 - i * 0.048;
+      const offsetY = i * 14;
+      const tilt = i === 0 ? 0 : i % 2 === 1 ? -1.8 : 1.8;
+      card.style.transform = `translate3d(0, ${offsetY}px, 0) scale(${scale}) rotate(${tilt}deg)`;
+      card.style.opacity = i === 0 ? '1' : String(1 - i * 0.24);
+      card.style.zIndex = String(10 - i);
+
+      const imgHtml = cert.img
+        ? `<img class="cert-card-img" src="${escapeHtml(cert.img)}" alt="" loading="lazy" />`
+        : '';
+
+      card.innerHTML = `
+        ${imgHtml}
+        <span class="swipe-stamp swipe-stamp-keep">KEEP</span>
+        <span class="swipe-stamp swipe-stamp-skip">NEXT</span>
+        <div class="cert-card-top">
+          <span class="tier-badge">${escapeHtml(cert.tier)}</span>
+          <span class="mono-tag muted">#${escapeHtml(cert.rank)}</span>
+        </div>
+        <div class="cert-card-mid">
+          <p class="cert-issuer mono-tag">${escapeHtml(cert.issuer)}</p>
+          <h3 class="cert-title">${escapeHtml(cert.title)}</h3>
+          <p class="cert-summary">${escapeHtml(cert.summary)}</p>
+        </div>
+        <div class="cert-card-bottom">
+          <span class="mono-tag muted">${escapeHtml(cert.date)}</span>
+          <span class="mono-tag accent-text">TAP TO INSPECT ↗</span>
+        </div>
+      `;
+
+      if (i === 0) {
+        attachSwipeHandlers(card, cert);
+      }
+      certStage.appendChild(card);
+    }
+  };
+
+  const flyOutCard = (card, direction) => {
+    if (!card) return;
+    const width = certStage ? certStage.clientWidth : 340;
+    const targetX = direction * (width + 180);
+    card.classList.remove('is-dragging');
+    card.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+    card.style.transform = `translate3d(${targetX}px, 24px, 0) rotate(${direction * 18}deg)`;
+    card.style.opacity = '0';
+
+    setTimeout(() => {
+      currentIndex += 1;
+      renderDeck();
+    }, 240);
+  };
+
+  const attachSwipeHandlers = (card, cert) => {
+    const keepStamp = card.querySelector('.swipe-stamp-keep');
+    const skipStamp = card.querySelector('.swipe-stamp-skip');
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let dragging = false;
+    let lockedAxis = null; // 'x' or 'y'
+    let moved = false;
+
+    card.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      startX = e.clientX;
+      startY = e.clientY;
+      lastX = startX;
+      lastTime = performance.now();
+      dragging = true;
+      lockedAxis = null;
+      moved = false;
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (!lockedAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      }
+      if (lockedAxis === 'y') return;
+
+      if (Math.abs(dx) > 6) moved = true;
+      card.classList.add('is-dragging');
+
+      const rot = dx * 0.055;
+      card.style.transform = `translate3d(${dx}px, ${dy * 0.22}px, 0) rotate(${rot}deg)`;
+
+      const ratio = Math.min(1, Math.abs(dx) / 95);
+      if (keepStamp) keepStamp.style.opacity = dx > 0 ? String(ratio) : '0';
+      if (skipStamp) skipStamp.style.opacity = dx < 0 ? String(ratio) : '0';
+
+      // Subtle lift on card behind
+      const nextCard = certStage.querySelector('.cert-card[data-stack-pos="1"]');
+      if (nextCard) {
+        const s = 0.952 + ratio * 0.038;
+        const y = 14 - ratio * 10;
+        nextCard.style.transition = 'none';
+        nextCard.style.transform = `translate3d(0, ${y}px, 0) scale(${s}) rotate(${(1 - ratio) * -1.8}deg)`;
+        nextCard.style.opacity = String(0.76 + ratio * 0.24);
+      }
+
+      lastX = e.clientX;
+      lastTime = performance.now();
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.clientX - startX;
+      const dt = Math.max(16, performance.now() - lastTime);
+      const vx = (e.clientX - lastX) / dt;
+
+      if (lockedAxis === 'x') {
+        const threshold = Math.min(100, (certStage?.clientWidth || 340) * 0.28);
+        if (Math.abs(dx) > threshold || Math.abs(vx) > 0.55) {
+          flyOutCard(card, dx >= 0 ? 1 : -1);
+          return;
+        }
+      }
+
+      // Snap back smoothly
+      card.classList.remove('is-dragging');
+      card.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+      if (keepStamp) keepStamp.style.opacity = '0';
+      if (skipStamp) skipStamp.style.opacity = '0';
+      const nextCard = certStage.querySelector('.cert-card[data-stack-pos="1"]');
+      if (nextCard) {
+        nextCard.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+        nextCard.style.transform = 'translate3d(0, 14px, 0) scale(0.952) rotate(-1.8deg)';
+        nextCard.style.opacity = '0.76';
+      }
+
+      if (!moved && Math.abs(dx) < 8) {
+        openCertModal(cert);
+      }
+    };
+
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+  };
+
+  if (btnPrev) {
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderDeck();
+      }
+    });
+  }
+
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      const topCard = certStage?.querySelector('.cert-card[data-stack-pos="0"]');
+      if (topCard) {
+        flyOutCard(topCard, 1);
+      } else {
+        currentIndex = 0;
+        renderDeck();
+      }
+    });
+  }
+
+  if (btnDetails) {
+    btnDetails.addEventListener('click', () => {
+      const cert = CERTIFICATES[currentIndex] || CERTIFICATES[0];
+      if (cert) openCertModal(cert);
+    });
+  }
+
+  renderDeck();
+
+  /* -------------------------------------------------------------------
+     8. CERTIFICATE MODAL
+     ------------------------------------------------------------------- */
+  const modal = document.getElementById('cert-modal');
+  const modalBody = document.getElementById('modal-body');
+  const modalClose = document.getElementById('modal-close');
+
+  const openCertModal = (cert) => {
+    if (!modal || !modalBody) return;
+    const scanHtml = cert.img
+      ? `<img class="modal-img" src="${escapeHtml(cert.img)}" alt="${escapeHtml(cert.title)} certificate scan" />`
+      : '';
+    modalBody.innerHTML = `
+      <span class="tier-badge" style="align-self:flex-start">${escapeHtml(cert.tier)}</span>
+      <p class="mono-tag accent-text">${escapeHtml(cert.issuer)} · ${escapeHtml(cert.date)}</p>
+      <h3 class="modal-title" id="modal-title">${escapeHtml(cert.title)}</h3>
+      ${scanHtml}
+      <p class="bento-copy">${escapeHtml(cert.detail)}</p>
+      <p class="mono-tag muted" style="padding-top:10px;border-top:1px solid rgba(255,255,255,0.1)">
+        INDEX #${escapeHtml(cert.rank)} // SANCHIT RAUNIYAR
+      </p>
+    `;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+
+  const closeCertModal = () => {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
+
+  if (modalClose) modalClose.addEventListener('click', closeCertModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeCertModal();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCertModal();
+  });
+
+  /* -------------------------------------------------------------------
+     9. GITHUB REPO ARCHIVE (Auto-loads ./repos.json, falls back cleanly)
+     ------------------------------------------------------------------- */
+  const repoGrid = document.getElementById('repo-grid');
+  const repoSyncLabel = document.getElementById('repo-sync-label');
+  const filterButtons = Array.from(document.querySelectorAll('.filter-pill'));
+  let allRepos = FALLBACK_REPOS;
+  let activeFilter = 'all';
+
+  const renderRepos = () => {
+    if (!repoGrid) return;
+    const filtered =
+      activeFilter === 'all'
+        ? allRepos
+        : allRepos.filter((r) => (r.category || '').toLowerCase() === activeFilter);
+
+    if (!filtered.length) {
+      repoGrid.innerHTML = `<p class="mono-tag muted">NO REPOS IN THIS FILTER.</p>`;
+      return;
+    }
+
+    repoGrid.innerHTML = filtered
+      .map(
+        (repo) => `
+      <a class="repo-card" href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="repo-card-head">
+          <span class="repo-name">${escapeHtml(repo.name)}</span>
+          <span class="repo-arrow" aria-hidden="true">↗</span>
+        </div>
+        <p class="repo-desc">${escapeHtml(repo.description || 'Repository on GitHub under ' + (repo.owner || 'munch007') + '.')}</p>
+        <div class="repo-foot">
+          <span class="lang-tag"><span class="lang-dot"></span>${escapeHtml(repo.language || 'Code')}</span>
+          <span>${escapeHtml(repo.updated || '2026')}</span>
+        </div>
+      </a>`
+      )
+      .join('');
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter || 'all';
+      filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderRepos();
+    });
+  });
+
+  const loadSyncedRepos = async () => {
+    renderRepos();
+    try {
+      const res = await fetch('./repos.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (Array.isArray(payload.repos) && payload.repos.length > 0) {
+        allRepos = payload.repos;
+        if (repoSyncLabel && payload.updatedAt) {
+          const d = new Date(payload.updatedAt);
+          if (!Number.isNaN(d.getTime())) {
+            repoSyncLabel.textContent = `SYNCED ${d.toISOString().slice(0, 10)} · GITHUB API`;
+          }
+        }
+        renderRepos();
+      }
+    } catch {
+      // Quietly keep FALLBACK_REPOS when repos.json is absent or offline
+    }
+  };
+
+  loadSyncedRepos();
+})();
