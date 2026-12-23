@@ -4,10 +4,10 @@
     "email": "SanchitRauniyar@gmail.com",
     "githubUser": "munch007",
     "location": "Pune, India",
-    "status": "Open to internships · collaborations",
-    "headline": "CS Student · Builder · Organic Growth",
-    "intro": "First-year B.Tech CSE at MIT-WPU, Pune. I build data-driven Python apps for real-world problems — urban transit, molecular screening, and satellite fire analysis — while scaling organic reach for SaaS & AI tools.",
-    "aboutBio": "I enjoy turning messy datasets into practical web tools people can actually use, from PMPML bus routing in Pune to explainable chemical toxicity screening and NASA FIRMS wildfire monitoring. Alongside engineering, I work remotely with NPCS Marketing Agency driving high-intent organic growth across Reddit and X.",
+    "status": "MIT-WPU '30 · Open to internships",
+    "headline": "Building small, useful software.",
+    "intro": "CS undergrad in Pune. Mostly Python tools around transit data, molecular screening, and satellite feeds — plus organic growth for SaaS on the side.",
+    "aboutBio": "I like picking up messy datasets and turning them into tools that actually work: PMPML bus routing for Pune, explainable Tox21 screening, and NASA FIRMS wildfire baselines. Outside code, I run organic community distribution on Reddit and X for NPCS (1M+ client reach in a week, no ad spend).",
     "photo": "media/profile.png",
     "linkedinFollowers": "1,391+"
   },
@@ -25,38 +25,37 @@
   "stats": [
     {
       "big": "98%",
-      "small": "NASSCOM Python Fundamentals · Gold"
+      "small": "NASSCOM Python · Gold"
     },
     {
       "big": "1M+",
-      "small": "Client exposure in 1 week · NPCS"
+      "small": "Organic views in 1 week"
     },
     {
       "big": "720/800",
-      "small": "SAT Math · 93rd percentile"
+      "small": "SAT Math · 93rd pct"
     },
     {
       "big": "NASA",
-      "small": "Space Apps 2026 · Galactic Problem Solver"
+      "small": "Space Apps 2026"
     }
   ],
   "projects": [
     {
       "name": "ToxiScope",
       "kicker": "ML toxicity screening · Nov 2026",
-      "status": "Live Demo",
-      "problem": "Screening chemicals for toxicity is slow and opaque, so ToxiScope predicts assay activity and shows why the model flagged a molecule.",
+      "status": "Live",
+      "problem": "Chemical screening is slow and mostly a black box. ToxiScope predicts assay activity and highlights what triggered the score.",
       "bullets": [
-        "Predicts NR-AhR, SR-MMP, and SR-ARE bioactivity from Tox21 data using Morgan molecular fingerprints.",
-        "Explains predictions via occlusion-based substructure highlighting, Tanimoto similarity search, and out-of-domain warnings.",
-        "Validated rigorously using scaffold splitting across ROC-AUC, PR-AUC, and F1 metrics."
+        "Predicts NR-AhR, SR-MMP, and SR-ARE activity from Tox21 data with Morgan fingerprints.",
+        "Ships with occlusion-based substructure highlighting, Tanimoto similarity lookup, and out-of-domain warnings.",
+        "Evaluated via scaffold splitting across ROC-AUC, PR-AUC, and F1."
       ],
       "tags": [
         "Python",
         "Streamlit",
-        "Machine Learning",
         "Tox21",
-        "RDKit"
+        "Morgan Fingerprints"
       ],
       "role": "Developer",
       "repo": "toxiscope",
@@ -64,12 +63,12 @@
     },
     {
       "name": "CommuteWise",
-      "kicker": "Pune public transport planner · Sep 2026 – Present",
-      "status": "Founder · Active",
-      "problem": "Pune commuters struggle to compare PMPML bus options, so CommuteWise plans multi-route journeys and scores them for convenience.",
+      "kicker": "Pune transit planner · Sep 2026 – Present",
+      "status": "Active",
+      "problem": "Comparing PMPML bus options shouldn't take three apps. CommuteWise maps routes, timetables, and scores journeys by convenience.",
       "bullets": [
-        "Interactive route exploration, bus timetables, journey planning, and route comparison built on PMPML GTFS data.",
-        "Currently extending into a FastAPI + Uvicorn backend and an Expo-based cross-platform mobile app."
+        "Built on PMPML GTFS data with route lookup, timetables, and side-by-side comparisons.",
+        "Currently moving logic to a FastAPI backend with an Expo mobile client in progress."
       ],
       "tags": [
         "Python",
@@ -86,12 +85,12 @@
     },
     {
       "name": "Orbit Flare",
-      "kicker": "NASA Space Apps 2026 · Satellite fire analysis",
-      "status": "Hackathon Entry",
-      "problem": "Wildfire hotspots are hard to contextualize without baseline history, so Orbit Flare compares NASA FIRMS detections against historical patterns.",
+      "kicker": "NASA Space Apps 2026 · Satellite data",
+      "status": "Hackathon",
+      "problem": "Raw wildfire dots mean little without history. Orbit Flare benchmarks NASA FIRMS detections against historical baselines.",
       "bullets": [
-        "Processes MODIS and VIIRS active-fire satellite observations from NASA FIRMS.",
-        "Flags unusual hotspot anomalies, compares against historical baselines, and exports CSV datasets for further research."
+        "Parses MODIS and VIIRS active-fire observations from NASA FIRMS.",
+        "Flags unusual hotspot spikes and exports clean CSV slices for downstream analysis."
       ],
       "tags": [
         "Python",
@@ -100,34 +99,82 @@
         "NASA FIRMS",
         "MODIS / VIIRS"
       ],
-      "role": "Independent Developer",
+      "role": "Solo developer",
       "repo": "orbit-flare",
       "repoMatch": "orbit.?flare",
       "repoFallback": "NASA-SPACE-APPS-2026",
       "demo": ""
     }
   ],
+  "repoOverrides": {
+    "toxiscope": {
+      "label": "toxiscope",
+      "description": "Explainable Tox21 chemical assay screening app built with Python and Streamlit.",
+      "demo": "https://toxiscope.streamlit.app",
+      "featured": true
+    },
+    "commutewise": {
+      "label": "commutewise",
+      "description": "PMPML bus journey planner and route scorer for Pune commuters.",
+      "demo": "https://commutewise.streamlit.app",
+      "featured": true
+    },
+    "NASA-SPACE-APPS-2026": {
+      "label": "NASA-SPACE-APPS-2026",
+      "description": "Orbit Flare — wildfire hotspot baseline analysis using NASA FIRMS MODIS/VIIRS feeds.",
+      "featured": true
+    },
+    "portfolio": {
+      "label": "portfolio",
+      "description": "Source code for this site. Static HTML/CSS/JS, dual-video hero, auto-synced GitHub data.",
+      "demo": "https://devneverdies.vercel.app"
+    },
+    "Mini-Project": {
+      "label": "Mini-Project",
+      "description": "PMPML bus route comparison dashboard (academic mini-project in Python)."
+    },
+    "AICHESS": {
+      "label": "AICHESS",
+      "description": "Automated chess engine and bot built to play against directly."
+    },
+    "NPCS": {
+      "label": "NPCS",
+      "description": "Landing site prototype built for NPCS Marketing Agency."
+    },
+    "kawaai": {
+      "label": "kawaai",
+      "description": "Small frontend UI and animation experiments."
+    },
+    "All-LCA-Assingnments": {
+      "label": "All-LCA-Assingnments",
+      "description": "University coursework, labs, and Python problem sets."
+    },
+    "Hacker-rank-and-Nascom-Certifications": {
+      "label": "Hacker-rank-and-Nascom-Certifications",
+      "description": "Archive of HackerRank and NASSCOM assessment certificates."
+    }
+  },
   "growth": {
-    "agency": "NPCS — Marketing Agency",
-    "role": "Organic Community Marketing (Freelance · UK Remote)",
+    "agency": "NPCS · Marketing Agency",
+    "role": "Organic Community Marketing · Remote (UK)",
     "date": "Jan 2026 – Present",
-    "headline": "Reached 1M+ organic exposure for a client in a single week.",
-    "summary": "Building SEO-friendly Reddit & X threads, niche positioning, and natural community engagement for SaaS and AI products — zero paid ad spend.",
+    "headline": "1M+ organic exposure in a week.",
+    "summary": "Community-first distribution on Reddit and X for SaaS and AI tools. No paid ads — just research-backed posts and timing that earn real threads.",
     "cases": [
       {
         "metric": "174K",
-        "label": "Views · #5 Post of All Time",
+        "label": "#5 all-time post · organic hook study",
         "channel": "r/whatcarshouldIbuy",
         "title": "WARNING: They sneak these interior packages into your deal and you won't even notice",
-        "breakdown": "85.1% US · 8.8% CA · 1.1% UK · 166 upvotes",
+        "breakdown": "85.1% US · 8.8% CA · 1.1% UK · 166 upvotes — buyer-warning framing drove high US reach",
         "image": "media/growth/reddit-174k.jpg"
       },
       {
         "metric": "14.0K",
-        "label": "Views · Top 50 Post of All Time",
+        "label": "Top 50 all-time post · discussion format",
         "channel": "r/legaladviceofftopic",
         "title": "CMV: Freezing $600M+ over a $150k transaction seems disproportionate",
-        "breakdown": "63.9% US · 6.5% CA · Peak ~1.9K/hr",
+        "breakdown": "63.9% US · 6.5% CA · ~1.9K/hr peak — contrarian angle sparked sustained debate",
         "image": "media/growth/reddit-14k.jpg"
       }
     ]
@@ -135,43 +182,33 @@
   "hackathons": [
     {
       "title": "NASA Space Apps Challenge 2026",
-      "sub": "Galactic Problem Solver · Orbit Flare",
+      "sub": "Galactic Problem Solver · Built Orbit Flare on FIRMS satellite fire data.",
       "date": "Nov 14–15, 2026"
     },
     {
       "title": "CodeX · Technovision",
-      "sub": "CSI MIT-WPU · Certificate of Appreciation",
+      "sub": "CSI MIT-WPU · Certificate of Appreciation for participation.",
       "date": "Oct 21–23, 2026"
-    },
-    {
-      "title": "BizTech Club · MIT-WPU",
-      "sub": "Tech Team Member · Cleared technical evaluation",
-      "date": "Sep 2026 – Present"
-    },
-    {
-      "title": "Tsukiakari · Japanese Culture Club",
-      "sub": "Member · Events & technical support, MIT-WPU",
-      "date": "Aug 2026 – Present"
     }
   ],
   "experience": [
     {
       "title": "Tech Team Member (Trainee)",
-      "org": "BizTech Club · MIT-WPU, Pune (On-site)",
+      "org": "BizTech Club · MIT-WPU, Pune",
       "date": "Sep 2026 – Present",
-      "text": "Inducted after clearing the technical evaluation round. Assisting in building event platforms, web solutions, and student workshops."
+      "text": "Cleared the technical evaluation round. Helping build event platforms, internal web tooling, and student workshops."
     },
     {
       "title": "Organic Community Marketing",
-      "org": "NPCS — Marketing Agency · Greater London, UK (Remote)",
+      "org": "NPCS — Marketing Agency · UK Remote",
       "date": "Jan 2026 – Present",
-      "text": "Freelance organic Reddit & X growth for SaaS and AI startups — SEO threads, niche research, and community distribution. Reached 1M+ exposure for a client in one week."
+      "text": "Freelance organic growth on Reddit and X for SaaS and AI products. Niche research, distribution strategy, and thread writing — hit 1M+ exposure in one week for a client."
     },
     {
       "title": "Member",
-      "org": "Tsukiakari — Japanese Culture Club · MIT-WPU, Pune",
+      "org": "Tsukiakari · Japanese Culture Club, MIT-WPU",
       "date": "Aug 2026 – Present",
-      "text": "Supporting club documentation, coordination, and on-site technical operations."
+      "text": "Handling documentation, event coordination, and on-site technical support."
     }
   ],
   "education": [
@@ -179,72 +216,97 @@
       "title": "B.Tech, Computer Science & Engineering",
       "org": "MIT World Peace University, Pune",
       "date": "Aug 2026 – Aug 2030",
-      "text": "First year. Focusing on Python software engineering, APIs, data analytics, and computational problem-solving."
+      "text": "First year. Focus on Python engineering, APIs, data analytics, and fundamentals."
     },
     {
-      "title": "Class XII (PCM) & SAT",
+      "title": "Class XII (PCM) · SAT",
       "org": "ODM Sapphire Global School, Ranchi",
       "date": "2023 – 2025",
-      "text": "92% in PCM. SAT 1250/1600 (82nd percentile) — Math 720/800 (93rd percentile), Reading & Writing 530/800.",
+      "text": "92% PCM. SAT Math 720/800 (93rd pct) · Total 1250/1600 (82nd pct).",
       "image": "media/certs/sat-score.jpg",
-      "imageLabel": "View SAT Score Report ↗"
+      "imageLabel": "Score report ↗"
     },
     {
       "title": "Class X (CBSE)",
       "org": "DPS Birgunj",
       "date": "UKG – 2023",
-      "text": "95.6%. Studied here from UKG through Class 10."
+      "text": "95.6% overall."
     }
   ],
   "certs": [
     {
+      "rank": 1,
+      "tier": "Global Hackathon",
       "name": "Galactic Problem Solver",
       "org": "NASA Space Apps Challenge 2026",
       "date": "Nov 14–15, 2026",
+      "note": "Awarded for shipping Orbit Flare using MODIS/VIIRS satellite fire observations.",
       "hi": true,
       "image": "media/certs/nasa-space-apps.jpg"
     },
     {
-      "name": "Python Fundamentals · Gold (98/100)",
-      "org": "NASSCOM · FutureSkills Prime · ID FSP/2026/11/10536693",
+      "rank": 2,
+      "tier": "National Cert · Gold",
+      "name": "Python Fundamentals · Gold",
+      "org": "NASSCOM · FutureSkills Prime",
       "date": "Nov 22, 2026",
+      "note": "Score 98/100 · Credential ID FSP/2026/11/10536693 · Govt. of India aligned standard.",
       "hi": true,
       "image": "media/certs/nasscom-gold.jpg"
     },
     {
+      "rank": 3,
+      "tier": "Campus Hackathon",
       "name": "CodeX · Certificate of Appreciation",
       "org": "CSI MIT-WPU · Technovision",
       "date": "Oct 21–23, 2026",
+      "note": "Computer Society of India student chapter coding event at MIT-WPU.",
       "image": "media/certs/codex.jpg"
     },
     {
+      "rank": 4,
+      "tier": "Job Simulation",
       "name": "Cyber Job Simulation",
       "org": "Deloitte Australia · via Forage",
-      "date": "Nov 2025"
+      "date": "Nov 2025",
+      "note": "Practical cybersecurity workflow simulation covering log analysis and incident triage.",
+      "badgeCode": "DELOITTE"
     },
     {
-      "name": "Merit Award · 10+2 Final Examinations",
+      "rank": 5,
+      "tier": "Academic Merit",
+      "name": "Merit Award · 10+2 Final Exams",
       "org": "Globuss Education Foundation",
       "date": "Session 2024–25",
+      "note": "Recognized for 92% PCM performance in Class XII final examinations.",
       "image": "media/certs/globuss-merit.jpg"
     },
     {
+      "rank": 6,
+      "tier": "Tech Assessment",
       "name": "Elite Quiz 3.0 · Participation",
       "org": "Elite Coders · Unstop",
       "date": "Participation",
+      "note": "Timed computer science and logic assessment hosted on Unstop.",
       "image": "media/certs/unstop-elite-quiz.jpg"
     },
     {
+      "rank": 7,
+      "tier": "National Quiz",
       "name": "Bharatiya Gyan Quiz: Metallurgy & Chemistry",
       "org": "Ministry of Education IKS · MyGov",
       "date": "Participation",
-      "image": "media/certs/bharatiya-gyan.jpg"
+      "note": "Indian Knowledge System Division quiz covering metallurgy and chemistry.",
+      "image": "media/certs/wdra-quiz.jpg"
     },
     {
+      "rank": 8,
+      "tier": "National Quiz",
       "name": "WDRA Awareness Quiz",
       "org": "Warehousing Development & Regulatory Authority · MyGov",
       "date": "Participation",
-      "image": "media/certs/wdra-quiz.jpg"
+      "note": "Government of India awareness quiz under Dept. of Food & Public Distribution.",
+      "image": "media/certs/bharatiya-gyan.jpg"
     }
   ],
   "skills": {
@@ -254,7 +316,7 @@
       "Java",
       "HTML / CSS"
     ],
-    "Frameworks & Data": [
+    "Frameworks": [
       "Streamlit",
       "FastAPI",
       "React",
@@ -264,23 +326,24 @@
       "NumPy",
       "Plotly"
     ],
-    "Tools & Platforms": [
+    "Tools": [
       "Git",
       "GitHub",
       "MySQL",
       "Expo",
       "Uvicorn"
     ],
-    "Growth & Creative": [
-      "Organic Community Growth",
-      "Reddit & X SEO",
+    "Other": [
+      "Reddit & X Distribution",
+      "SEO Writing",
       "Photography",
-      "Adobe Lightroom"
+      "Lightroom"
     ],
     "Spoken": [
       "English",
       "Hindi",
       "Japanese (elementary)"
     ]
-  }
+  },
+  "contactEndpoint": ""
 }
